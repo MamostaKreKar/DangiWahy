@@ -1,0 +1,348 @@
+/* ============================================================
+ *   ئەپلیکەیشنی: دەنگی وەحی / نوری قورئان
+ *   فایلی ستایل: index.css (چاککراو و بێ هەڵە)
+ * ============================================================ */
+
+:root {
+  --bg-main: #061812;
+  --bg-gradient: radial-gradient(circle at top right, #0d3b2e, #061812 60%, #030b08);
+  --card-bg: rgba(15, 48, 36, 0.55);
+  --card-border: rgba(52, 211, 153, 0.25);
+  --primary: #10b981;
+  --primary-glow: rgba(16, 185, 129, 0.35);
+  --accent: #f59e0b;
+  --text-main: #f0fdf4;
+  --text-muted: #a7f3d0;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 18px;
+}
+
+[data-theme="brown"] {
+  --bg-main: #1a110a;
+  --bg-gradient: radial-gradient(circle at top right, #3b2414, #1a110a 60%, #0d0805);
+  --card-bg: rgba(54, 34, 20, 0.55);
+  --card-border: rgba(217, 119, 6, 0.28);
+  --primary: #d97706;
+  --primary-glow: rgba(217, 119, 6, 0.35);
+  --accent: #fcd34d;
+  --text-main: #fffbeb;
+  --text-muted: #fde68a;
+}
+
+[data-theme="black"] {
+  --bg-main: #050507;
+  --bg-gradient: radial-gradient(circle at top right, #18181b, #050507 65%, #000000);
+  --card-bg: rgba(24, 24, 27, 0.65);
+  --card-border: rgba(255, 255, 255, 0.14);
+  --primary: #e4e4e7;
+  --primary-glow: rgba(255, 255, 255, 0.18);
+  --accent: #38bdf8;
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa;
+}
+
+[data-theme="red"] {
+  --bg-main: #1c070a;
+  --bg-gradient: radial-gradient(circle at top right, #450a14, #1c070a 60%, #0f0305);
+  --card-bg: rgba(66, 15, 24, 0.55);
+  --card-border: rgba(244, 63, 94, 0.28);
+  --primary: #e11d48;
+  --primary-glow: rgba(225, 29, 72, 0.38);
+  --accent: #fda4af;
+  --text-main: #fff1f2;
+  --text-muted: #fecdd3;
+}
+
+[data-theme="purple"] {
+  --bg-main: #130720;
+  --bg-gradient: radial-gradient(circle at top right, #311052, #130720 60%, #090310);
+  --card-bg: rgba(45, 16, 74, 0.55);
+  --card-border: rgba(168, 85, 247, 0.28);
+  --primary: #a855f7;
+  --primary-glow: rgba(168, 85, 247, 0.38);
+  --accent: #e9d5ff;
+  --text-main: #faf5ff;
+  --text-muted: #d8b4fe;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  direction: rtl;
+  font-family: "Vazirmatn", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  min-height: 100vh;
+  padding-bottom: 100px;
+  line-height: 1.8;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.app-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-btn[data-theme="green"]  { background: #10b981; }
+.theme-btn[data-theme="brown"]  { background: #d97706; }
+.theme-btn[data-theme="black"]  { background: #18181b; }
+.theme-btn[data-theme="red"]    { background: #e11d48; }
+.theme-btn[data-theme="purple"] { background: #a855f7; }
+
+.theme-btn.active,
+.theme-btn:hover {
+  transform: scale(1.2);
+  border-color: #ffffff;
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+
+.nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.nav-tabs button {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.nav-tabs button.active {
+  background: var(--primary);
+  color: #050505;
+  border-color: transparent;
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+.quran-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.font-controls button {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#quran-text-area {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border: 2px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 26px 20px;
+  font-family: "Amiri", "Scheherazade New", serif;
+  font-size: 28px;
+  line-height: 2.3;
+  text-align: center;
+  color: var(--text-main);
+  box-shadow: var(--shadow);
+}
+
+.search-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.reciter-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.reciter-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.zikr-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.25s ease;
+  user-select: none;
+}
+
+.zikr-card:active {
+  transform: scale(0.985);
+}
+
+.zikr-card.completed {
+  border-color: #22c55e;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.25);
+}
+
+.zikr-arabic {
+  font-family: "Amiri", serif;
+  font-size: 1.45rem;
+  line-height: 2;
+  margin-bottom: 10px;
+  color: var(--text-main);
+}
+
+.zikr-meaning {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.zikr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.zikr-counter {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--card-border);
+  color: var(--accent);
+}
+
+.zikr-progress-wrap {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.zikr-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.audio-player-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  max-width: 936px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 100;
+}
+
+#player-toggle-btn {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--primary);
+  color: #050505;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
