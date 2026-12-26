@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قورئانی پیرۆز | Quran Piroze</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Amiri for Quranic Arabic & Vazirmatn for Kurdish Sorani UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            kurdish: ['Vazirmatn', 'sans-serif'],
+            quran: ['Amiri', 'serif'],
+          },
+          colors: {
+            gold: {
+              300: '#f3d98b',
+              400: '#e5be53',
+              500: '#d4af37',
+              600: '#b38f24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Multi-theme CSS Variables: سەوز (Emerald), قاوەیی (Coffee), ڕەش (Black), سوور (Burgundy), مۆر (Purple) */
+    :root, [data-theme="emerald"] {
+      --bg-main: #071914;
+      --bg-secondary: #0c261e;
+      --bg-card: rgba(14, 44, 35, 0.82);
+      --bg-card-hover: rgba(19, 59, 47, 0.92);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --border-color: rgba(212, 175, 55, 0.25);
+      --gold: #d4af37;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --mushaf-bg: #102b22;
+    }
+
+    [data-theme="coffee"] {
+      --bg-main: #18100c;
+      --bg-secondary: #241812;
+      --bg-card: rgba(45, 30, 22, 0.84);
+      --bg-card-hover: rgba(58, 39, 29, 0.95);
+      --accent: #c08457;
+      --accent-soft: rgba(192, 132, 87, 0.18);
+      --accent-glow: rgba(192, 132, 87, 0.35);
+      --border-color: rgba(212, 175, 55, 0.3);
+      --gold: #e2be62;
+      --text-main: #faf5ef;
+      --text-muted: #c2b2a3;
+      --mushaf-bg: #261913;
+    }
+
+    [data-theme="black"] {
+      --bg-main: #060608;
+      --bg-secondary: #111116;
+      --bg-card: rgba(20, 20, 26, 0.88);
+      --bg-card-hover: rgba(30, 30, 38, 0.96);
+      --accent: #d4af37;
+      --accent-soft: rgba(212, 175, 55, 0.16);
+      --accent-glow: rgba(212, 175, 55, 0.32);
+      --border-color: rgba(212, 175, 55, 0.28);
+      --gold: #e5be53;
+      --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
+      --mushaf-bg: #121217;
+    }
+
+    [data-theme="burgundy"] {
+      --bg-main: #1a070d;
+      --bg-secondary: #290b15;
+      --bg-card: rgba(49, 14, 26, 0.84);
+      --bg-card-hover: rgba(65, 19, 34, 0.94);
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.18);
+      --accent-glow: rgba(225, 29, 72, 0.35);
+      --border-color: rgba(212, 175, 55, 0.28);
+      --gold: #e5be53;
+      --text-main: #fff1f2;
+      --text-muted: #d1a3b0;
+      --mushaf-bg: #2b0d17;
+    }
+
+    [data-theme="purple"] {
+      --bg-main: #12081d;
+      --bg-secondary: #1d0e2f;
+      --bg-card: rgba(36, 17, 58, 0.84);
+      --bg-card-hover: rgba(48, 24, 77, 0.94);
+      --accent: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-glow: rgba(168, 85, 247, 0.35);
+      --border-color: rgba(212, 175, 55, 0.28);
+      --gold: #e5be53;
+      --text-main: #faf5ff;
+      --text-muted: #bfa9d6;
+      --mushaf-bg: #200f33;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.3s ease;
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--accent-soft) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+        linear-gradient(135deg, rgba(255,255,255,0.015) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(255,255,255,0.015) 25%, transparent 25%);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Subtle glass card */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.28s ease;
+    }
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    /* Mushaf Book Frame */
+    .mushaf-book {
+      background: var(--mushaf-bg);
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 0 0 5px var(--bg-secondary),
+        0 0 0 6px rgba(212, 175, 55, 0.35),
+        0 20px 50px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .mushaf-header-frame {
+      background: linear-gradient(90deg, transparent, var(--accent-soft), rgba(212,175,55,0.18), var(--accent-soft), transparent);
+      border-top: 1.5px solid var(--gold);
+      border-bottom: 1.5px solid var(--gold);
+    }
+
+    .ayah-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      margin: 0 0.3rem;
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      border-radius: 9999px;
+      background: rgba(212, 175, 55, 0.08);
+      vertical-align: middle;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.6);
+    }
+
+    /* Zikr Tap Ripple / Pulse */
+    @keyframes completePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); box-shadow: 0 0 28px rgba(16, 185, 129, 0.45); }
+      100% { transform: scale(1); }
+    }
+    .zikr-completed {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.14) !important;
+      animation: completePulse 0.45s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Nav active */
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    /* Audio range slider */
+    input[type="range"].gold-slider {
+      accent-color: #d4af37;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="pb-40 md:pb-28">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 glass-card border-t-0 border-x-0 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center border border-gold-500/50 shadow-lg"
+             style="background: linear-gradient(135deg, var(--accent), var(--bg-secondary));">
+          <i class="fa-solid fa-book-quran text-gold-300 text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-gold-300 leading-tight">قورئانی پیرۆز</h1>
+          <p class="text-[11px] text-slate-300/80">Quran Piroze • ٨٠ قورئانخوێن و زیکرەکان</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-2">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn active px-4 py-2 rounded-xl border border-transparent text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-house"></i> سەرەکی
+        </button>
+        <button onclick="switchTab('quran')" data-nav="quran" class="nav-btn px-4 py-2 rounded-xl border border-transparent text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i> قورئانی پیرۆز
+        </button>
+        <button onclick="switchTab('reciters')" data-nav="reciters" class="nav-btn px-4 py-2 rounded-xl border border-transparent text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-microphone-lines"></i> قورئانخوێنەکان (٨٠)
+        </button>
+        <button onclick="switchTab('zikr')" data-nav="zikr" class="nav-btn px-4 py-2 rounded-xl border border-transparent text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-hands-praying"></i> زیکرەکان
+        </button>
+      </nav>
+
+      <!-- Theme Switcher (5 Luxury Themes) -->
+      <div class="flex items-center gap-1.5 bg-black/30 px-2.5 py-1.5 rounded-2xl border border-gold-500/25" title="گۆڕینی ڕەنگی ڕووکار">
+        <span class="text-[11px] text-gold-300/90 hidden sm:inline ml-1 font-medium">ڕەنگ:</span>
+        <button onclick="setTheme('emerald')" data-theme-btn="emerald" title="سەوز (Emerald)" class="w-6 h-6 rounded-full bg-emerald-600 border-2 border-gold-300 transition transform hover:scale-110"></button>
+        <button onclick="setTheme('coffee')" data-theme-btn="coffee" title="قاوەیی (Coffee)" class="w-6 h-6 rounded-full bg-[#8b5a3c] border-2 border-transparent transition transform hover:scale-110"></button>
+        <button onclick="setTheme('black')" data-theme-btn="black" title="ڕەش (Midnight)" class="w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-500 transition transform hover:scale-110"></button>
+        <button onclick="setTheme('burgundy')" data-theme-btn="burgundy" title="سوور (Burgundy)" class="w-6 h-6 rounded-full bg-rose-700 border-2 border-transparent transition transform hover:scale-110"></button>
+        <button onclick="setTheme('purple')" data-theme-btn="purple" title="مۆر (Royal Purple)" class="w-6 h-6 rounded-full bg-purple-700 border-2 border-transparent transition transform hover:scale-110"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-8">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl glass-card border-gold-400/60 text-gold-300 text-sm font-semibold shadow-2xl flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastText"></span>
+    </div>
+
+    <!-- ==================== 1. HOME SECTION ==================== -->
+    <section id="tab-home" class="tab-section fade-in space-y-6">
+      <!-- Hero Banner -->
+      <div class="glass-card rounded-3xl p-6 md:p-10 relative overflow-hidden">
+        <div class="absolute -left-16 -top-16 w-64 h-64 rounded-full opacity-20 blur-3xl" style="background: var(--accent);"></div>
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full opacity-15 blur-3xl bg-gold-500"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div class="space-y-4 text-center lg:text-right max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/35 text-gold-300 text-xs font-semibold">
+              <i class="fa-solid fa-moon"></i> بسم اللە الرحمن الرحیم
+            </div>
+            <h2 class="text-3xl md:text-5xl font-extrabold leading-snug">
+              بەخێربێیت بۆ ئەپلیکەیشنی <span class="text-gold-300">قورئانی پیرۆز</span>
+            </h2>
+            <p class="text-sm md:text-base text-slate-200/85 leading-relaxed">
+              قورئانی پیرۆز بخوێنەرەوە بە شێوازی کتێبی ڕازاوە (موشحەف)، گوێ بگرە لە دەنگی ٨٠ قورئانخوێنی بەناوبانگی جیهان و کوردستان، و ڕۆژانە زیکرەکانی بەیانیان و ئێوارانت بە ژمێریاری زیرەکەوە ئەنجام بدە.
+            </p>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <button onclick="switchTab('quran')" class="px-6 py-3 rounded-2xl font-bold text-sm text-black bg-gradient-to-l from-gold-300 to-gold-500 hover:brightness-110 transition shadow-lg flex items-center gap-2">
+                <i class="fa-solid fa-book-open"></i> خوێندنەوەی قورئان
+              </button>
+              <button onclick="switchTab('reciters')" class="px-6 py-3 rounded-2xl font-bold text-sm glass-card border-gold-400/40 text-gold-300 hover:border-gold-300 transition flex items-center gap-2">
+                <i class="fa-solid fa-headphones"></i> ٨٠ قورئانخوێن
+              </button>
+              <button onclick="switchTab('zikr')" class="px-6 py-3 rounded-2xl font-bold text-sm glass-card border-gold-400/40 text-white hover:border-gold-300 transition flex items-center gap-2">
+                <i class="fa-solid fa-hands-praying"></i> زیکرەکان
+              </button>
+            </div>
+          </div>
+
+          <!-- Daily Ayah Card -->
+          <div class="w-full lg:w-[390px] mushaf-book rounded-3xl p-6 text-center space-y-3">
+            <p class="text-xs text-gold-300 font-semibold tracking-wide">ئایەتی هەڵبژێردراو</p>
+            <p class="font-quran text-2xl md:text-3xl leading-[2.1] text-white">
+              ﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾
+            </p>
+            <p class="text-xs md:text-sm text-slate-200/85">
+              «ئاگاداربن، تەنها بە یادی خوا دڵەکان ئارام دەبن.» — سوورەتی الرعد: ٢٨
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats / Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('quran')" class="glass-card rounded-2xl p-5 cursor-pointer flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-gold-300" style="background: var(--accent-soft);">
+            <i class="fa-solid fa-book-quran"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-300">قورئانی پیرۆز</p>
+            <p class="text-xl font-bold text-white">١١٤ سوورەت</p>
+          </div>
+        </div>
+
+        <div onclick="switchTab('reciters')" class="glass-card rounded-2xl p-5 cursor-pointer flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-gold-300" style="background: var(--accent-soft);">
+            <i class="fa-solid fa-microphone-lines"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-300">قورئانخوێنەکان</p>
+            <p class="text-xl font-bold text-white">٨٠ قاری</p>
+          </div>
+        </div>
+
+        <div onclick="switchTab('zikr'); switchZikrType('morning');" class="glass-card rounded-2xl p-5 cursor-pointer flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-gold-300" style="background: var(--accent-soft);">
+            <i class="fa-solid fa-sun"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-300">زیکرەکانی بەیانیان</p>
+            <p class="text-xl font-bold text-white" id="homeMorningStatus">٠ / ١٥ تەواو</p>
+          </div>
+        </div>
+
+        <div onclick="switchTab('zikr'); switchZikrType('evening');" class="glass-card rounded-2xl p-5 cursor-pointer flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-gold-300" style="background: var(--accent-soft);">
+            <i class="fa-solid fa-moon"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-300">زیکرەکانی ئێواران</p>
+            <p class="text-xl font-bold text-white" id="homeEveningStatus">٠ / ١٣ تەواو</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Reciter Banner -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-300 text-lg">
+            <i class="fa-solid fa-volume-high"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-300">قورئانخوێنی ئێستا بۆ گوێگرتن</p>
+            <h3 class="font-bold text-base md:text-lg text-gold-300" id="homeActiveReciter">Mishary Rashid Alafasy</h3>
+          </div>
+        </div>
+        <button onclick="switchTab('reciters')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-gold-400/30 text-sm font-semibold transition">
+          گۆڕینی قورئانخوێن
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QURAN PIROZE (MUSHAF) ==================== -->
+    <section id="tab-quran" class="tab-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Surah List Sidebar -->
+        <aside class="lg:col-span-4 glass-card rounded-3xl p-4 flex flex-col h-[500px] lg:h-[720px]">
+          <div class="space-y-3 mb-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-gold-300 flex items-center gap-2">
+                <i class="fa-solid fa-list"></i> سوورەتەکان (١١٤)
+              </h2>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-slate-200" id="surahCountLabel">١١٤ سوورەت</span>
+            </div>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="surahSearch" type="text" placeholder="گەڕان بۆ ناوی سوورەت یان ژمارە..."
+                     class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-black/30 border border-gold-500/25 focus:border-gold-400 focus:outline-none text-sm placeholder:text-slate-400">
+            </div>
+          </div>
+
+          <div id="surahList" class="flex-1 overflow-y-auto space-y-2 pl-1">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+
+        <!-- Open Book / Mushaf Reader -->
+        <div class="lg:col-span-8 space-y-4">
+          <!-- Reader Toolbar -->
+          <div class="glass-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="prevSurah()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-chevron-right"></i> سوورەتی پێشوو
+              </button>
+              <button onclick="nextSurah()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition flex items-center gap-1.5">
+                سوورەتی دواتر <i class="fa-solid fa-chevron-left"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-300 hidden sm:inline">قەبارەی فۆنت:</span>
+              <button onclick="changeFontSize(-2)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold">-</button>
+              <button onclick="changeFontSize(2)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-bold">+</button>
+              <button onclick="playCurrentSurah()" class="mr-2 px-4 py-2 rounded-xl font-bold text-xs text-black bg-gradient-to-l from-gold-300 to-gold-500 hover:brightness-110 transition flex items-center gap-2">
+                <i class="fa-solid fa-play"></i> گوێگرتن
+              </button>
+            </div>
+          </div>
+
+          <!-- Mushaf Page -->
+          <article class="mushaf-book rounded-3xl p-5 md:p-10 min-h-[580px] flex flex-col">
+            <!-- Surah Ornamental Header -->
+            <div class="mushaf-header-frame py-4 px-6 mb-6 text-center rounded-xl">
+              <p class="text-xs text-gold-300/90 mb-1" id="mushafSurahMeta">سوورەتی ژمارە ١ • ٧ ئایەت</p>
+              <h2 class="font-quran text-3xl md:text-4xl font-bold text-gold-300" id="mushafSurahTitle">سُورَةُ الْفَاتِحَةِ</h2>
+            </div>
+
+            <!-- Bismillah -->
+            <div id="mushafBismillah" class="text-center font-quran text-2xl md:text-3xl text-gold-300/95 mb-6">
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </div>
+
+            <!-- Ayahs Container -->
+            <div id="mushafContent" class="font-quran text-right text-white leading-[2.4] tracking-normal flex-1" style="font-size: 28px;">
+              <!-- Loaded dynamically -->
+            </div>
+
+            <!-- Book Footer -->
+            <div class="mt-8 pt-4 border-t border-gold-500/25 flex items-center justify-between text-xs text-gold-300/80">
+              <span id="mushafFooterLeft">قورئانی پیرۆز</span>
+              <span id="mushafFooterRight">سەرجەمی ئایەتەکان: ٧</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 80 RECITERS ==================== -->
+    <section id="tab-reciters" class="tab-section hidden fade-in space-y-5">
+      <div class="glass-card rounded-3xl p-5 md:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-gold-300 flex items-center gap-2">
+              <i class="fa-solid fa-microphone-lines"></i> ٨٠ قورئانخوێن
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1">
+              کرتە لە هەر قورئانخوێنێک بکە بۆ ئەوەی وەک قاریی سەرەکی دیاری بکرێت و ڕاستەوخۆ گوێی لێ بگریت.
+            </p>
+          </div>
+          <div class="relative w-full md:w-80">
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="reciterSearch" type="text" placeholder="گەڕان بۆ ناوی قورئانخوێن..."
+                   class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-black/30 border border-gold-500/25 focus:border-gold-400 focus:outline-none text-sm placeholder:text-slate-400">
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div id="reciterFilters" class="flex flex-wrap gap-2">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+
+      <!-- Reciters Grid -->
+      <div id="recitersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <!-- Generated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. ZIKRAKAN (MORNING & EVENING) ==================== -->
+    <section id="tab-zikr" class="tab-section hidden fade-in space-y-5">
+      <!-- Zikr Header & Tabs -->
+      <div class="glass-card rounded-3xl p-5 md:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-gold-300 flex items-center gap-2">
+              <i class="fa-solid fa-hands-praying"></i> زیکرەکان
+            </h2>
+            <p class="text-xs md:text-sm text-slate-300 mt-1" id="zikrTimeNote">
+              کاتەکەی: لە دوای نوێژی بەیانی تا خۆرهەڵاتن.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchZikrType('morning')" id="btnMorning" class="px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 bg-gold-500 text-black border-gold-300">
+              <i class="fa-solid fa-sun"></i> زیکرەکانی بەیانیان
+            </button>
+            <button onclick="switchZikrType('evening')" id="btnEvening" class="px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 glass-card text-white border-gold-500/25">
+              <i class="fa-solid fa-moon"></i> زیکرەکانی ئێواران
+            </button>
+            <button onclick="resetAllZikr()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-right"></i> ڕیسێتکردنەوە
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Progress Bar -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-gold-300">پێشکەوتنی زیکرەکان</span>
+            <span id="zikrOverallText">٠ لە ١٥ تەواوبووە (٠٪)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/40 border border-gold-500/20 overflow-hidden">
+            <div id="zikrOverallBar" class="h-full rounded-full transition-all duration-500"
+                 style="width: 0%; background: linear-gradient(90deg, #10b981, #d4af37);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zikr Cards List -->
+      <div id="zikrList" class="space-y-4">
+        <!-- Generated by JS -->
+      </div>
+
+      <!-- Source Note -->
+      <div id="zikrSourceNote" class="glass-card rounded-2xl p-4 text-center text-xs md:text-sm text-gold-300/90">
+        سەرچاوەی زۆربەی ئەم زیکرانە کتێبی «حیصنولموسلیم»ە.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Audio Player Bar -->
+  <div class="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 glass-card border-b-0 border-x-0 px-4 py-3 shadow-2xl">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Track Info -->
+      <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-300 shrink-0">
+          <i class="fa-solid fa-music" id="playerIcon"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-gold-300 truncate" id="playerSurahTitle">سوورەتی الفاتحة</p>
+          <p class="text-[11px] text-slate-300 truncate" id="playerReciterName">Mishary Rashid Alafasy</p>
+        </div>
+      </div>
+
+      <!-- Controls & Progress -->
+      <div class="flex items-center gap-3 w-full sm:flex-1 sm:max-w-xl">
+        <button onclick="prevSurah(true)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs transition shrink-0">
+          <i class="fa-solid fa-forward-step"></i>
+        </button>
+        <button onclick="togglePlay()" id="playPauseBtn" class="w-11 h-11 rounded-full bg-gradient-to-l from-gold-300 to-gold-500 text-black flex items-center justify-center shadow-lg hover:brightness-110 transition shrink-0">
+          <i class="fa-solid fa-play text-base"></i>
+        </button>
+        <button onclick="nextSurah(true)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs transition shrink-0">
+          <i class="fa-solid fa-backward-step"></i>
+        </button>
+
+        <div class="flex-1 flex items-center gap-2 min-w-0">
+          <span class="text-[10px] text-slate-300 w-9 text-center" id="audioCurrentTime">00:00</span>
+          <input type="range" id="audioSeek" min="0" max="100" value="0" class="w-full h-1.5 gold-slider cursor-pointer">
+          <span class="text-[10px] text-slate-300 w-9 text-center" id="audioDuration">00:00</span>
+        </div>
+      </div>
+
+      <audio id="quranAudio" preload="none"></audio>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 glass-card border-b-0 border-x-0 px-2 py-2 flex items-center justify-around">
+    <button onclick="switchTab('home')" data-nav="home" class="nav-btn active flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-transparent text-[11px] font-semibold">
+      <i class="fa-solid fa-house text-base"></i>
+      <span>سەرەکی</span>
+    </button>
+    <button onclick="switchTab('quran')" data-nav="quran" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-transparent text-[11px] font-semibold">
+      <i class="fa-solid fa-book-open text-base"></i>
+      <span>قورئان</span>
+    </button>
+    <button onclick="switchTab('reciters')" data-nav="reciters" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-transparent text-[11px] font-semibold">
+      <i class="fa-solid fa-microphone-lines text-base"></i>
+      <span>قورئانخوێنان</span>
+    </button>
+    <button onclick="switchTab('zikr')" data-nav="zikr" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl border border-transparent text-[11px] font-semibold">
+      <i class="fa-solid fa-hands-praying text-base"></i>
+      <span>زیکرەکان</span>
+    </button>
+  </nav>
+
+  <script>
+    // ==================== 114 SURAH NAMES (ARABIC + KURDISH) ====================
+    const SURAHS = [
+      { n: 1, ar: "الفاتحة", ku: "فاتیحە", a: 7 }, { n: 2, ar: "البقرة", ku: "بەقەرە", a: 286 },
+      { n: 3, ar: "آل عمران", ku: "ئالی عیمران", a: 200 }, { n: 4, ar: "النساء", ku: "نیسا", a: 176 },
+      { n: 5, ar: "المائدة", ku: "مائیدە", a: 120 }, { n: 6, ar: "الأنعام", ku: "ئەنعام", a: 165 },
+      { n: 7, ar: "الأعراف", ku: "ئەعراف", a: 206 }, { n: 8, ar: "الأنفال", ku: "ئەنفال", a: 75 },
+      { n: 9, ar: "التوبة", ku: "تەوبە", a: 129 }, { n: 10, ar: "يونس", ku: "یوونس", a: 109 },
+      { n: 11, ar: "هود", ku: "هوود", a: 123 }, { n: 12, ar: "يوسف", ku: "یووسف", a: 111 },
+      { n: 13, ar: "الرعد", ku: "ڕەعد", a: 43 }, { n: 14, ar: "إبراهيم", ku: "ئیبراهیم", a: 52 },
+      { n: 15, ar: "الحجر", ku: "حیجر", a: 99 }, { n: 16, ar: "النحل", ku: "نەحل", a: 128 },
+      { n: 17, ar: "الإسراء", ku: "ئیسرا", a: 111 }, { n: 18, ar: "الكهف", ku: "کەهف", a: 110 },
+      { n: 19, ar: "مريم", ku: "مەریەم", a: 98 }, { n: 20, ar: "طه", ku: "تاها", a: 135 },
+      { n: 21, ar: "الأنبياء", ku: "ئەنبیا", a: 112 }, { n: 22, ar: "الحج", ku: "حەج", a: 78 },
+      { n: 23, ar: "المؤمنون", ku: "موئمینوون", a: 118 }, { n: 24, ar: "النور", ku: "نوور", a: 64 },
+      { n: 25, ar: "الفرقان", ku: "فورقان", a: 77 }, { n: 26, ar: "الشعراء", ku: "شوعەرا", a: 227 },
+      { n: 27, ar: "النمل", ku: "نەمل", a: 93 }, { n: 28, ar: "القصص", ku: "قەسەس", a: 88 },
+      { n: 29, ar: "العنكبوت", ku: "عەنکەبووت", a: 69 }, { n: 30, ar: "الروم", ku: "ڕووم", a: 60 },
+      { n: 31, ar: "لقمان", ku: "لوقمان", a: 34 }, { n: 32, ar: "السجدة", ku: "سەجدە", a: 30 },
+      { n: 33, ar: "الأحزاب", ku: "ئەحزاب", a: 73 }, { n: 34, ar: "سبأ", ku: "سەبەئـ", a: 54 },
+      { n: 35, ar: "فاطر", ku: "فاتر", a: 45 }, { n: 36, ar: "يس", ku: "یاسین", a: 83 },
+      { n: 37, ar: "الصافات", ku: "سافات", a: 182 }, { n: 38, ar: "ص", ku: "ساد", a: 88 },
+      { n: 39, ar: "الزمر", ku: "زومەر", a: 75 }, { n: 40, ar: "غافر", ku: "غافر", a: 85 },
+      { n: 41, ar: "فصلت", ku: "فوسسیلەت", a: 54 }, { n: 42, ar: "الشورى", ku: "شوورا", a: 53 },
+      { n: 43, ar: "الزخرف", ku: "زوخروف", a: 89 }, { n: 44, ar: "الدخان", ku: "دوخان", a: 59 },
+      { n: 45, ar: "الجاثية", ku: "جاسییە", a: 37 }, { n: 46, ar: "الأحقاف", ku: "ئەحقاف", a: 35 },
+      { n: 47, ar: "محمد", ku: "موحەممەد", a: 38 }, { n: 48, ar: "الفتح", ku: "فەتح", a: 29 },
+      { n: 49, ar: "الحجرات", ku: "حوجورات", a: 18 }, { n: 50, ar: "ق", ku: "قاف", a: 45 },
+      { n: 51, ar: "الذاريات", ku: "زاریات", a: 60 }, { n: 52, ar: "الطور", ku: "توور", a: 49 },
+      { n: 53, ar: "النجم", ku: "نەجم", a: 62 }, { n: 54, ar: "القمر", ku: "قەمەر", a: 55 },
+      { n: 55, ar: "الرحمن", ku: "ڕەحمان", a: 78 }, { n: 56, ar: "الواقعة", ku: "واقیعە", a: 96 },
+      { n: 57, ar: "الحديد", ku: "حەدید", a: 29 }, { n: 58, ar: "المجادلة", ku: "موجادەلە", a: 22 },
+      { n: 59, ar: "الحشر", ku: "حەشر", a: 24 }, { n: 60, ar: "الممتحنة", ku: "مومتەحینە", a: 13 },
+      { n: 61, ar: "الصف", ku: "سەف", a: 14 }, { n: 62, ar: "الجمعة", ku: "جوموعە", a: 11 },
+      { n: 63, ar: "المنافقون", ku: "مونافیقوون", a: 11 }, { n: 64, ar: "التغابن", ku: "تەغابون", a: 18 },
+      { n: 65, ar: "الطلاق", ku: "تەڵاق", a: 12 }, { n: 66, ar: "التحريم", ku: "تەحریم", a: 12 },
+      { n: 67, ar: "الملك", ku: "مولک", a: 30 }, { n: 68, ar: "القلم", ku: "قەلەم", a: 52 },
+      { n: 69, ar: "الحاقة", ku: "حاققە", a: 52 }, { n: 70, ar: "المعارج", ku: "مەعارج", a: 44 },
+      { n: 71, ar: "نوح", ku: "نووح", a: 28 }, { n: 72, ar: "الجن", ku: "جن", a: 28 },
+      { n: 73, ar: "المزمل", ku: "موزەمیل", a: 20 }, { n: 74, ar: "المدثر", ku: "مودەسیر", a: 56 },
+      { n: 75, ar: "القيامة", ku: "قیامەت", a: 40 }, { n: 76, ar: "الإنسان", ku: "ئینسان", a: 31 },
+      { n: 77, ar: "المرسلات", ku: "مورسەلات", a: 50 }, { n: 78, ar: "النبأ", ku: "نەبەئـ", a: 40 },
+      { n: 79, ar: "النازعات", ku: "نازیعات", a: 46 }, { n: 80, ar: "عبس", ku: "عەبەسە", a: 42 },
+      { n: 81, ar: "التكوير", ku: "تەکویر", a: 29 }, { n: 82, ar: "الانفطار", ku: "ئینفیتار", a: 19 },
+      { n: 83, ar: "المطففين", ku: "موتەفیفین", a: 36 }, { n: 84, ar: "الانشقاق", ku: "ئینشیقاق", a: 25 },
+      { n: 85, ar: "البروج", ku: "بورووج", a: 22 }, { n: 86, ar: "الطارق", ku: "تارق", a: 17 },
+      { n: 87, ar: "الأعلى", ku: "ئەعلا", a: 19 }, { n: 88, ar: "الغاشية", ku: "غاشییە", a: 26 },
+      { n: 89, ar: "الفجر", ku: "فەجر", a: 30 }, { n: 90, ar: "البلد", ku: "بەلەد", a: 20 },
+      { n: 91, ar: "الشمس", ku: "شەمس", a: 15 }, { n: 92, ar: "الليل", ku: "لەیل", a: 21 },
+      { n: 93, ar: "الضحى", ku: "زوحا", a: 11 }, { n: 94, ar: "الشرح", ku: "شەرح", a: 8 },
+      { n: 95, ar: "التين", ku: "تین", a: 8 }, { n: 96, ar: "العلق", ku: "عەلەق", a: 19 },
+      { n: 97, ar: "القدر", ku: "قەدر", a: 5 }, { n: 98, ar: "البينة", ku: "بەیینە", a: 8 },
+      { n: 99, ar: "الزلزلة", ku: "زەلزەلە", a: 8 }, { n: 100, ar: "العاديات", ku: "عادیات", a: 11 },
+      { n: 101, ar: "القارعة", ku: "قارعە", a: 11 }, { n: 102, ar: "التكاثر", ku: "تەکاسور", a: 8 },
+      { n: 103, ar: "العصر", ku: "عەسر", a: 3 }, { n: 104, ar: "الهمزة", ku: "هومەزە", a: 9 },
+      { n: 105, ar: "الفيل", ku: "فیل", a: 5 }, { n: 106, ar: "قريش", ku: "قورەیش", a: 4 },
+      { n: 107, ar: "الماعون", ku: "ماعوون", a: 7 }, { n: 108, ar: "الكوثر", ku: "کەوسەر", a: 3 },
+      { n: 109, ar: "الكافرون", ku: "کافروون", a: 6 }, { n: 110, ar: "النصر", ku: "نەسر", a: 3 },
+      { n: 111, ar: "المسد", ku: "مەسەد", a: 5 }, { n: 112, ar: "الإخلاص", ku: "ئیخلاص", a: 4 },
+      { n: 113, ar: "الفلق", ku: "فەلەق", a: 5 }, { n: 114, ar: "الناس", ku: "ناس", a: 6 }
+    ];
+
+    // Offline fallback ayahs
+    const FALLBACK_AYAHS = {
+      1: [
+        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "الرَّحْمَٰنِ الرَّحِيمِ",
+        "مَالِكِ يَوْمِ الدِّينِ",
+        "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+        "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+        "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+      ],
+      112: ["قُلْ هُوَ اللَّهُ أَحَدٌ", "اللَّهُ الصَّمَدُ", "لَمْ يَلِدْ وَلَمْ يُولَدْ", "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ"],
+      113: ["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "مِنْ شَرِّ مَا خَلَقَ", "وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ", "وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ"],
+      114: ["قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "مَلِكِ النَّاسِ", "إِلَٰهِ النَّاسِ", "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "مِنَ الْجِنَّةِ وَالنَّاسِ"]
+    };
+
+    // ==================== ALL 80 RECITERS ====================
+    const RECITER_CATEGORIES = [
+      { id: "all", label: "هەموو (٨٠)" },
+      { id: "Misir", label: "میسر (٢٠)" },
+      { id: "Saudi", label: "سعودیە (٣٤)" },
+      { id: "Gulf", label: "کوێت، ئیمارات، یەمەن و عومان (٨)" },
+      { id: "Kurd", label: "کورد (٢)" },
+      { id: "Maghrib", label: "مەغریب و جەزائیر (٥)" },
+      { id: "Sudan", label: "سودان و سۆماڵ (٣)" },
+      { id: "Other", label: "وڵاتانی تر (٨)" }
+    ];
+
+    const RECITERS = [
+      // Misir (1-20)
+      { id: 1, name: "Abdulbasit Abdussamad", cat: "Misir", badge: "میسر", server: "https://server7.mp3quran.net/basit/" },
+      { id: 2, name: "Mahmud Xelil al-Husari", cat: "Misir", badge: "میسر", server: "https://server13.mp3quran.net/husr/" },
+      { id: 3, name: "Muhammad Siddiq al-Minshawi", cat: "Misir", badge: "میسر", server: "https://server10.mp3quran.net/minsh/" },
+      { id: 4, name: "Mustafa Ismail", cat: "Misir", badge: "میسر", server: "https://server8.mp3quran.net/mustafa/" },
+      { id: 5, name: "Muhammad Rifat", cat: "Misir", badge: "میسر", server: "https://server14.mp3quran.net/refat/" },
+      { id: 6, name: "Mahmud Ali al-Banna", cat: "Misir", badge: "میسر", server: "https://server8.mp3quran.net/bna/" },
+      { id: 7, name: "Abul-Ainain Shuaisha", cat: "Misir", badge: "میسر", cdn: "ar.alafasy" },
+      { id: 8, name: "Muhammad Mahmud al-Tablawi", cat: "Misir", badge: "میسر", server: "https://server12.mp3quran.net/tblawi/" },
+      { id: 9, name: "Ahmad Nuaina", cat: "Misir", badge: "میسر", server: "https://server11.mp3quran.net/ahmad_nu/" },
+      { id: 10, name: "Kamil Yusuf al-Bahtimi", cat: "Misir", badge: "میسر", cdn: "ar.husary" },
+      { id: 11, name: "Abdulfattah al-Shashaai", cat: "Misir", badge: "میسر", cdn: "ar.minshawi" },
+      { id: 12, name: "Ali Mahmud", cat: "Misir", badge: "میسر", cdn: "ar.abdulbasitmurattal" },
+      { id: 13, name: "Taha al-Fashni", cat: "Misir", badge: "میسر", cdn: "ar.husary" },
+      { id: 14, name: "Shahat Muhammad Anwar", cat: "Misir", badge: "میسر", cdn: "ar.minshawi" },
+      { id: 15, name: "Raghib Mustafa Ghalwash", cat: "Misir", badge: "میسر", cdn: "ar.abdulbasitmurattal" },
+      { id: 16, name: "Muhammad al-Laithi", cat: "Misir", badge: "میسر", cdn: "ar.alafasy" },
+      { id: 17, name: "Muhammad Jibril", cat: "Misir", badge: "میسر", server: "https://server8.mp3quran.net/jbrl/" },
+      { id: 18, name: "Ahmad Isa al-Maasarawi", cat: "Misir", badge: "میسر", cdn: "ar.husary" },
+      { id: 19, name: "Abdullah Kamil", cat: "Misir", badge: "میسر", server: "https://server16.mp3quran.net/kamel/Rewayat-Hafs-A-n-Assem/" },
+      { id: 20, name: "Islam Subhi", cat: "Misir", badge: "میسر", server: "https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/" },
+
+      // Saudi (21-54)
+      { id: 21, name: "Abdurrahman al-Sudais", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/sds/" },
+      { id: 22, name: "Saud al-Shuraim", cat: "Saudi", badge: "سعودیە", server: "https://server7.mp3quran.net/shur/" },
+      { id: 23, name: "Mahir al-Muaiqly", cat: "Saudi", badge: "سعودیە", server: "https://server12.mp3quran.net/maher/" },
+      { id: 24, name: "Saad al-Ghamdi", cat: "Saudi", badge: "سعودیە", server: "https://server7.mp3quran.net/s_gmd/" },
+      { id: 25, name: "Ali al-Huthaifi", cat: "Saudi", badge: "سعودیە", server: "https://server9.mp3quran.net/hthfi/" },
+      { id: 26, name: "Muhammad Ayyub", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/ayyub/" },
+      { id: 27, name: "Ali Jabir", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/a_jbr/" },
+      { id: 28, name: "Abdullah al-Juhany", cat: "Saudi", badge: "سعودیە", server: "https://server13.mp3quran.net/jhn/" },
+      { id: 29, name: "Bandar Balila", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/balilah/" },
+      { id: 30, name: "Yasir al-Dosari", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/yasser/" },
+      { id: 31, name: "Salah al-Budair", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/s_bud/" },
+      { id: 32, name: "Abdulmuhsin al-Qasim", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/qasm/" },
+      { id: 33, name: "Faisal Ghazzawi", cat: "Saudi", badge: "سعودیە", cdn: "ar.abdurrahmaansudais" },
+      { id: 34, name: "Salih Al Talib", cat: "Saudi", badge: "سعودیە", cdn: "ar.abdurrahmaansudais" },
+      { id: 35, name: "Khalid al-Ghamdi", cat: "Saudi", badge: "سعودیە", cdn: "ar.alafasy" },
+      { id: 36, name: "Usama Khayyat", cat: "Saudi", badge: "سعودیە", cdn: "ar.abdurrahmaansudais" },
+      { id: 37, name: "Abu Bakr al-Shatri", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/shatri/" },
+      { id: 38, name: "Nasir al-Qatami", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/qtm/" },
+      { id: 39, name: "Hani al-Rifai", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/hani/" },
+      { id: 40, name: "Ahmad al-Ajmi", cat: "Saudi", badge: "سعودیە", server: "https://server10.mp3quran.net/ajm/" },
+      { id: 41, name: "Muhammad al-Luhaidan", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/lhdan/" },
+      { id: 42, name: "Khalid al-Jalil", cat: "Saudi", badge: "سعودیە", server: "https://server10.mp3quran.net/jleel/" },
+      { id: 43, name: "Idris Abkar", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/abkr/" },
+      { id: 44, name: "Abdullah Basfar", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/bsfr/" },
+      { id: 45, name: "Ibrahim al-Akhdar", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/akdr/" },
+      { id: 46, name: "Ibrahim al-Jibrin", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/jbreen/" },
+      { id: 47, name: "Abdulwadud Hanif", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/wdod/" },
+      { id: 48, name: "Tawfiq al-Sayigh", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/twfeeq/" },
+      { id: 49, name: "Muhammad al-Muhaisni", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/mhsny/" },
+      { id: 50, name: "Abdulaziz al-Ahmad", cat: "Saudi", badge: "سعودیە", server: "https://server11.mp3quran.net/a_ahmed/" },
+      { id: 51, name: "Abdullah al-Matrud", cat: "Saudi", badge: "سعودیە", server: "https://server8.mp3quran.net/mtrod/" },
+      { id: 52, name: "Muhammad al-Barrak", cat: "Saudi", badge: "سعودیە", server: "https://server13.mp3quran.net/braak/" },
+      { id: 53, name: "Abdullah Khayyat", cat: "Saudi", badge: "سعودیە", server: "https://server12.mp3quran.net/kyat/" },
+      { id: 54, name: "Abdulbari al-Thubaity", cat: "Saudi", badge: "سعودیە", server: "https://server6.mp3quran.net/thubti/" },
+
+      // Kuwait, Imarat, Yaman & Oman (55-62)
+      { id: 55, name: "Mishary Rashid Alafasy", cat: "Gulf", badge: "کوێت", server: "https://server8.mp3quran.net/afs/" },
+      { id: 56, name: "Fahd al-Kandari", cat: "Gulf", badge: "کوێت", server: "https://server11.mp3quran.net/kndri/" },
+      { id: 57, name: "Ahmad al-Nufais", cat: "Gulf", badge: "کوێت", server: "https://server16.mp3quran.net/nufais/Rewayat-Hafs-A-n-Assem/" },
+      { id: 58, name: "Salah Bukhatir", cat: "Gulf", badge: "ئیمارات", server: "https://server8.mp3quran.net/bu_khtr/" },
+      { id: 59, name: "Khalifa al-Tunaiji", cat: "Gulf", badge: "ئیمارات", server: "https://server12.mp3quran.net/tnjy/" },
+      { id: 60, name: "Faris Abbad", cat: "Gulf", badge: "یەمەن", server: "https://server8.mp3quran.net/frs_a/" },
+      { id: 61, name: "Wadi al-Yamani", cat: "Gulf", badge: "یەمەن", server: "https://server6.mp3quran.net/wdee3/" },
+      { id: 62, name: "Hazza al-Balushi", cat: "Gulf", badge: "عومان", server: "https://server11.mp3quran.net/hazza/" },
+
+      // Kurd (63-64)
+      { id: 63, name: "Raad Muhammad al-Kurdi", cat: "Kurd", badge: "کورد", server: "https://server6.mp3quran.net/kurdi/" },
+      { id: 64, name: "Peshawa Qadr al-Kurdi", cat: "Kurd", badge: "کورد", server: "https://server16.mp3quran.net/peshawa/Rewayat-Hafs-A-n-Assem/" },
+
+      // Maghrib & Jazair (65-69)
+      { id: 65, name: "Omar al-Qazabri", cat: "Maghrib", badge: "مەغریب", server: "https://server9.mp3quran.net/omar_warsh/" },
+      { id: 66, name: "al-Ayun al-Kushi", cat: "Maghrib", badge: "مەغریب", server: "https://server11.mp3quran.net/koshi/" },
+      { id: 67, name: "Yassin al-Jazairi", cat: "Maghrib", badge: "جەزائیر", server: "https://server11.mp3quran.net/qari/" },
+      { id: 68, name: "Abdulkabir al-Hadidi", cat: "Maghrib", badge: "مەغریب", cdn: "ar.alafasy" },
+      { id: 69, name: "Riad al-Jazairi", cat: "Maghrib", badge: "جەزائیر", server: "https://server12.mp3quran.net/riad/" },
+
+      // Sudan & Somal (70-72)
+      { id: 70, name: "al-Zain Muhammad Ahmad", cat: "Sudan", badge: "سودان", server: "https://server9.mp3quran.net/alzain/" },
+      { id: 71, name: "Nurain Muhammad Siddiq", cat: "Sudan", badge: "سودان", server: "https://server16.mp3quran.net/nooreen/Rewayat-Aldori-A-n-Abi-Amr/" },
+      { id: 72, name: "Abdulrashid Sufi", cat: "Sudan", badge: "سۆماڵ", server: "https://server16.mp3quran.net/soufi/Rewayat-Hafs-A-n-Assem/" },
+
+      // Other Countries (73-80)
+      { id: 73, name: "Abdurrahman al-Ausi", cat: "Other", badge: "سعودیە", server: "https://server6.mp3quran.net/aloosi/" },
+      { id: 74, name: "Mansur al-Salimi", cat: "Other", badge: "سعودیە", server: "https://server14.mp3quran.net/mansor/" },
+      { id: 75, name: "Ayman Suwaid", cat: "Other", badge: "سووریا", cdn: "ar.husary" },
+      { id: 76, name: "Shahriar Parhizgar (Iran)", cat: "Other", badge: "ئێران", cdn: "ar.alafasy" },
+      { id: 77, name: "Karim Mansuri (Iran)", cat: "Other", badge: "ئێران", cdn: "ar.minshawi" },
+      { id: 78, name: "Muammar ZA (Indonesia)", cat: "Other", badge: "ئیندۆنیزیا", cdn: "ar.abdulbasitmurattal" },
+      { id: 79, name: "Muhammad Taha al-Junaid (Bahrain)", cat: "Other", badge: "بەحرەین", cdn: "ar.alafasy" },
+      { id: 80, name: "Salah al-Hashim (Kuwait)", cat: "Other", badge: "کوێت", server: "https://server12.mp3quran.net/salah_hashim_m/" }
+    ];
+
+    // ==================== ZIKR DATA (EXACTLY AS PROVIDED) ====================
+    const ZIKR_DATA = {
+      morning: {
+        timeNote: "کاتەکەی: لە دوای نوێژی بەیانی تا خۆرهەڵاتن.",
+        sourceNote: "سەرچاوەی زۆربەی ئەم زیکرانە کتێبی «حیصنولموسلیم»ە.",
+        items: [
+          {
+            id: "m1",
+            title: "١. ئایەتولکورسی",
+            count: 1,
+            ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+            ku: "مانا: اللە، هیچ پەرستراوێکی بەحەق نییە جگە لەو، هەمیشە زیندووە و ڕاگری هەموو بوونەوەرە. نە وەنەوز دەیگرێت و نە خەو. هەرچی لە ئاسمانەکان و زەویدایە هی ئەوە. کێ هەیە بەبێ مۆڵەتی ئەو لای ئەو تکا بکات؟ ئاگادارە بە داهاتوو و ڕابردوویان، و ئەوان هیچ شتێک لە زانیاری ئەو نازانن مەگەر ئەوەی خۆی بیەوێت. کورسییەکەی ئاسمانەکان و زەوی گرتووەتەوە، و پاراستنیان لای ئەو گران نییە، و هەر ئەوە بەرز و مەزن."
+          },
+          {
+            id: "m2a",
+            title: "٢. ئیخلاص",
+            count: 3,
+            ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+            ku: "مانا: بڵێ: ئەو اللە تاک و تەنیایە. اللە بێنیازە و هەموان پێویستیان پێیەتی. نە کەسی لێ بووە و نە لە کەس بووە. و هیچ کەسێک هاوتای نییە."
+          },
+          {
+            id: "m2b",
+            title: "٢. فەلەق",
+            count: 3,
+            ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+            ku: "مانا: بڵێ: پەنا دەگرم بە پەروەردگاری بەرەبەیان، لە خراپەی ئەوەی دروستی کردووە، و لە خراپەی شەو کاتێک تاریک دادێت، و لە خراپەی ئەوانەی فوو دەکەن بە گرێکاندا، و لە خراپەی حەسوود کاتێک حەسوودی دەبات."
+          },
+          {
+            id: "m2c",
+            title: "٢. ناس",
+            count: 3,
+            ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+            ku: "مانا: بڵێ: پەنا دەگرم بە پەروەردگاری خەڵکی، پاشای خەڵکی، پەرستراوی خەڵکی، لە خراپەی وەسوەسەکاری خۆشارەوە، ئەوەی وەسوەسە دەخاتە ناو سنگی خەڵکییەوە، چ لە جنۆکە بێت یان لە مرۆڤ."
+          },
+          {
+            id: "m3",
+            title: "٣. ئەسبەحنا",
+            count: 1,
+            ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+            ku: "مانا: چووینە ناو بەیانییەوە و هەموو موڵک هی اللەیە، و سوپاس بۆ اللە. هیچ پەرستراوێکی بەحەق نییە جگە لە اللە، تاکە و هاوبەشی نییە، موڵک و سوپاس هی ئەوە و بەسەر هەموو شتێکدا بەتوانایە. پەروەردگارم، داوای خێری ئەمڕۆ و دوای ئەمڕۆت لێ دەکەم، و پەنات پێ دەگرم لە خراپەی ئەمڕۆ و دوای ئەمڕۆ. پەنات پێ دەگرم لە تەمبەڵی و خراپی پیری، و لە سزای ئاگر و سزای گۆڕ."
+          },
+          {
+            id: "m4",
+            title: "٤. بەیانیمان کردەوە بە تۆ",
+            count: 1,
+            ar: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+            ku: "مانا: خوایە، بە تۆ بەیانیمان کردەوە و بە تۆ ئێوارەمان کردەوە، بە تۆ دەژین و بە تۆ دەمرین، و زیندووبوونەوەش بۆ لای تۆیە."
+          },
+          {
+            id: "m5",
+            title: "٥. سەیدولئیستیغفار",
+            count: 1,
+            ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+            ku: "مانا: خوایە، تۆ پەروەردگاری منیت، هیچ پەرستراوێکی بەحەق نییە جگە لە تۆ. تۆ منت دروست کردووە و من بەندەی تۆم، و تا بتوانم لەسەر پەیمان و بەڵێنی تۆم. پەنات پێ دەگرم لە خراپەی ئەوەی کردوومە. دان دەنێم بە نیعمەتەکانت بەسەرمەوە و دان دەنێم بە گوناهەکەمدا، دەی لێم خۆش بە، چونکە جگە لە تۆ کەس لە گوناه خۆش نابێت."
+          },
+          {
+            id: "m6",
+            title: "٦. داوای لێخۆشبوون و سەلامەتی",
+            count: 1,
+            ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+            ku: "مانا: خوایە، داوای لێخۆشبوون و سەلامەتیت لێ دەکەم لە دونیا و دواڕۆژدا، لە دین و دونیا و خێزان و ماڵمدا. خوایە، عەیبەکانم داپۆشە و لە ترسەکانم ئەمینم بکە. خوایە، بمپارێزە لە پێشەوە و دواوە و لای ڕاست و چەپ و سەرووم، و پەنا دەگرم بە مەزنیت لەوەی لە ژێرەوە لەناو ببرێم."
+          },
+          {
+            id: "m7",
+            title: "٧. عافیەتی لەش",
+            count: 3,
+            ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ",
+            ku: "مانا: خوایە، لەشساغم بکە لە جەستەمدا، لە بیستنمدا و لە بینینمدا. هیچ پەرستراوێکی بەحەق نییە جگە لە تۆ."
+          },
+          {
+            id: "m8",
+            title: "٨. بیسمیللا",
+            count: 3,
+            ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+            ku: "مانا: بە ناوی ئەو اللەیەی کە لەگەڵ ناویدا هیچ شتێک لە زەوی و ئاسماندا زیان ناگەیەنێت، و ئەو بیسەر و زانایە."
+          },
+          {
+            id: "m9",
+            title: "٩. ڕازیبوون",
+            count: 3,
+            ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+            ku: "مانا: ڕازیم بەوەی اللە پەروەردگارم بێت، ئیسلام دینم بێت، و محمد ﷺ پێغەمبەرم بێت."
+          },
+          {
+            id: "m10",
+            title: "١٠. یا حەی یا قەییووم",
+            count: 1,
+            ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+            ku: "مانا: ئەی زیندووی هەمیشەیی، ئەی ڕاگری هەموو شت، بە ڕەحمەتت هانات بۆ دەهێنم. هەموو کاروبارم چاک بکە، و تەنانەت بۆ چاوتروکانێکیش بە خۆمم مەسپێرە."
+          },
+          {
+            id: "m11",
+            title: "١١. تەسبیحات",
+            count: 3,
+            ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+            ku: "مانا: پاکی و سوپاس بۆ اللە، بە ژمارەی دروستکراوەکانی، بە ئەندازەی ڕەزامەندی خۆی، بە کێشی عەرشەکەی، و بە ئەندازەی مەرەکەبی وشەکانی."
+          },
+          {
+            id: "m12",
+            title: "١٢. سوبحانەڵڵا",
+            count: 100,
+            ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+            ku: "مانا: پاک و بێگەردی بۆ اللە و سوپاسی دەکەم."
+          },
+          {
+            id: "m13",
+            title: "١٣. سەڵاوات",
+            count: 10,
+            ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+            ku: "مانا: خوایە، سەڵات و سەلام بنێرە بۆ سەر پێغەمبەرمان محمد."
+          }
+        ]
+      },
+      evening: {
+        timeNote: "کاتەکەی: لە دوای نوێژی عەسرەوە تا خۆرئاوابوون. هەندێک زانا دەڵێن تا دوای مەغریبیش دەکرێت.",
+        sourceNote: "سەرچاوەی زۆربەی ئەم زیکرانە کتێبی «حیصنولموسلیم»ە.",
+        items: [
+          {
+            id: "e1",
+            title: "١. ئایەتولکورسی",
+            count: 1,
+            ar: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+            ku: "مانا: هەمان مانای ناو زیکرەکانی بەیانیان."
+          },
+          {
+            id: "e2a",
+            title: "٢. ئیخلاص",
+            count: 3,
+            ar: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+            ku: "مانا: بڵێ: ئەو اللە تاک و تەنیایە. اللە بێنیازە و هەموان پێویستیان پێیەتی. نە کەسی لێ بووە و نە لە کەس بووە. و هیچ کەسێک هاوتای نییە."
+          },
+          {
+            id: "e2b",
+            title: "٢. فەلەق",
+            count: 3,
+            ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+            ku: "مانا: بڵێ: پەنا دەگرم بە پەروەردگاری بەرەبەیان، لە خراپەی ئەوەی دروستی کردووە، و لە خراپەی شەو کاتێک تاریک دادێت، و لە خراپەی ئەوانەی فوو دەکەن بە گرێکاندا، و لە خراپەی حەسوود کاتێک حەسوودی دەبات."
+          },
+          {
+            id: "e2c",
+            title: "٢. ناس",
+            count: 3,
+            ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+            ku: "مانا: بڵێ: پەنا دەگرم بە پەروەردگاری خەڵکی، پاشای خەڵکی، پەرستراوی خەڵکی، لە خراپەی وەسوەسەکاری خۆشارەوە، ئەوەی وەسوەسە دەخاتە ناو سنگی خەڵکییەوە، چ لە جنۆکە بێت یان لە مرۆڤ."
+          },
+          {
+            id: "e3",
+            title: "٣. ئەمسەینا",
+            count: 1,
+            ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+            ku: "مانا: چووینە ناو ئێوارەوە و هەموو موڵک هی اللەیە، و سوپاس بۆ اللە. تاکە و هاوبەشی نییە. پەروەردگارم، داوای خێری ئەم شەو و دوای ئەمەت لێ دەکەم، و پەنات پێ دەگرم لە خراپەیان، لە تەمبەڵی و خراپی پیری، و لە سزای ئاگر و گۆڕ."
+          },
+          {
+            id: "e4",
+            title: "٤. ئێوارەمان کردەوە",
+            count: 1,
+            ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+            ku: "مانا: خوایە، بە تۆ ئێوارەمان کردەوە و بە تۆ بەیانیمان کردەوە، بە تۆ دەژین و دەمرین، و گەڕانەوەش بۆ لای تۆیە."
+          },
+          {
+            id: "e5",
+            title: "٥. سەیدولئیستیغفار",
+            count: 1,
+            ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+            ku: "مانا: خوایە، تۆ پەروەردگاری منیت و من بەندەی تۆم. دان دەنێم بە نیعمەتەکانت و گوناهەکانمدا، لێم خۆش بە، چونکە تەنها تۆ لە گوناه خۆش دەبیت."
+          },
+          {
+            id: "e6",
+            title: "٦. پەناگرتن",
+            count: 3,
+            ar: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+            ku: "مانا: پەنا دەگرم بە وشە تەواوەکانی اللە لە خراپەی ئەوەی دروستی کردووە."
+          },
+          {
+            id: "e7",
+            title: "٧. بیسمیللا",
+            count: 3,
+            ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+            ku: "مانا: بە ناوی ئەو اللەیەی کە لەگەڵ ناویدا هیچ شتێک لە زەوی و ئاسماندا زیان ناگەیەنێت، و ئەو بیسەر و زانایە."
+          },
+          {
+            id: "e8",
+            title: "٨. ڕازیبوون",
+            count: 3,
+            ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+            ku: "مانا: ڕازیم کە اللە پەروەردگارم، ئیسلام دینم و محمد ﷺ پێغەمبەرم بێت."
+          },
+          {
+            id: "e9",
+            title: "٩. یا حەی یا قەییووم",
+            count: 1,
+            ar: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+            ku: "مانا: ئەی زیندوو و ڕاگری هەموو شت، بە ڕەحمەتت هانات بۆ دەهێنم. هەموو کاروبارم چاک بکە و بۆ چاوتروکانێکیش بە خۆمم مەسپێرە."
+          },
+          {
+            id: "e10",
+            title: "١٠. تەسبیح",
+            count: 100,
+            ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+            ku: "مانا: پاکی بۆ اللە و سوپاسی دەکەم."
+          },
+          {
+            id: "e11",
+            title: "١١. سەڵاوات",
+            count: 10,
+            ar: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+            ku: "مانا: خوایە، سەڵات و سەلام بنێرە بۆ سەر پێغەمبەرمان محمد."
+          }
+        ]
+      }
+    };
+
+    // ==================== APP STATE ====================
+    let state = {
+      currentTab: 'home',
+      theme: localStorage.getItem('qp_theme') || 'emerald',
+      currentSurah: 1,
+      activeReciterId: Number(localStorage.getItem('qp_reciter')) || 55, // Default: Alafasy
+      reciterCategory: 'all',
+      fontSize: 28,
+      zikrType: 'morning',
+      zikrRemaining: JSON.parse(localStorage.getItem('qp_zikr_rem') || '{}')
+    };
+
+    // Initialize remaining counts
+    function initZikrCounts() {
+      ['morning', 'evening'].forEach(type => {
+        ZIKR_DATA[type].items.forEach(item => {
+          if (state.zikrRemaining[item.id] === undefined) {
+            state.zikrRemaining[item.id] = item.count;
+          }
+        });
+      });
+    }
+
+    function saveZikrCounts() {
+      localStorage.setItem('qp_zikr_rem', JSON.stringify(state.zikrRemaining));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // ==================== THEME SWITCHER ====================
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('qp_theme', theme);
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        if (btn.getAttribute('data-theme-btn') === theme) {
+          btn.style.borderColor = '#f3d98b';
+          btn.style.transform = 'scale(1.15)';
+        } else {
+          btn.style.borderColor = 'transparent';
+          btn.style.transform = 'scale(1)';
+        }
+      });
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== QURAN / MUSHAF ====================
+    function renderSurahList(filter = '') {
+      const container = document.getElementById('surahList');
+      const q = filter.trim().toLowerCase();
+      const filtered = SURAHS.filter(s =>
+        s.ar.includes(q) || s.ku.toLowerCase().includes(q) || String(s.n) === q
+      );
+      document.getElementById('surahCountLabel').textContent = `${filtered.length} سوورەت`;
+
+      container.innerHTML = filtered.map(s => {
+        const isActive = s.n === state.currentSurah;
+        return `
+          <button onclick="selectSurah(${s.n})"
+            class="w-full text-right p-3 rounded-2xl border transition flex items-center justify-between gap-2
+            ${isActive ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-black/20 border-white/10 hover:border-gold-500/40 text-white'}">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold border border-gold-500/40 bg-gold-500/10 text-gold-300">
+                ${s.n}
+              </span>
+              <div>
+                <p class="font-bold text-sm leading-tight">سوورەتی ${s.ku}</p>
+                <p class="text-[11px] text-slate-300">${s.a} ئایەت</p>
+              </div>
+            </div>
+            <span class="font-quran text-lg text-gold-300">${s.ar}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function selectSurah(num, autoPlay = false) {
+      state.currentSurah = num;
+      const surah = SURAHS.find(s => s.n === num);
+      renderSurahList(document.getElementById('surahSearch').value);
+
+      document.getElementById('mushafSurahTitle').textContent = `سُورَةُ ${surah.ar}`;
+      document.getElementById('mushafSurahMeta').textContent = `سوورەتی ژمارە ${surah.n} (${surah.ku}) • ${surah.a} ئایەت`;
+      document.getElementById('mushafFooterRight').textContent = `سەرجەمی ئایەتەکان: ${surah.a}`;
+      document.getElementById('playerSurahTitle').textContent = `سوورەتی ${surah.ku} (${surah.ar})`;
+
+      // Hide Bismillah for At-Tawbah (9) and Al-Fatihah (1 already includes it)
+      const bismEl = document.getElementById('mushafBismillah');
+      bismEl.style.display = (num === 9 || num === 1) ? 'none' : 'block';
+
+      const contentEl = document.getElementById('mushafContent');
+      contentEl.innerHTML = `<div class="text-center py-12 text-gold-300/80 text-base font-kurdish"><i class="fa-solid fa-spinner fa-spin ml-2"></i> خەریکە ئایەتەکانی قورئانی پیرۆز بار دەکرێن...</div>`;
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+        const json = await res.json();
+        if (json.code === 200 && json.data && json.data.ayahs) {
+          let html = json.data.ayahs.map((ayah, idx) => {
+            let text = ayah.text;
+            if (num !== 1 && idx === 0 && text.startsWith('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ')) {
+              text = text.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', '').trim();
+            }
+            return `<span>${text}</span><span class="ayah-number">${ayah.numberInSurah}</span>`;
+          }).join(' ');
+          contentEl.innerHTML = html;
+        } else {
+          throw new Error('API Error');
+        }
+      } catch (e) {
+        if (FALLBACK_AYAHS[num]) {
+          contentEl.innerHTML = FALLBACK_AYAHS[num].map((t, i) => `<span>${t}</span><span class="ayah-number">${i + 1}</span>`).join(' ');
+        } else {
+          contentEl.innerHTML = `<div class="text-center py-12 font-kurdish text-sm text-slate-300">ببورە، پەیوەندی بە ئینتەرنێتەوە پێویستە بۆ پیشاندانی دەقی ئەم سوورەتە.</div>`;
+        }
+      }
+
+      if (autoPlay) {
+        playCurrentSurah();
+      }
+    }
+
+    function prevSurah(autoPlay = false) {
+      const next = state.currentSurah > 1 ? state.currentSurah - 1 : 114;
+      selectSurah(next, autoPlay);
+    }
+    function nextSurah(autoPlay = false) {
+      const next = state.currentSurah < 114 ? state.currentSurah + 1 : 1;
+      selectSurah(next, autoPlay);
+    }
+
+    function changeFontSize(delta) {
+      state.fontSize = Math.min(46, Math.max(18, state.fontSize + delta));
+      document.getElementById('mushafContent').style.fontSize = state.fontSize + 'px';
+    }
+
+    // ==================== 80 RECITERS ====================
+    function renderReciterFilters() {
+      const container = document.getElementById('reciterFilters');
+      container.innerHTML = RECITER_CATEGORIES.map(c => {
+        const active = state.reciterCategory === c.id;
+        return `
+          <button onclick="setReciterCategory('${c.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition
+            ${active ? 'bg-gold-500 text-black border-gold-300' : 'bg-black/25 text-slate-200 border-gold-500/20 hover:border-gold-400/50'}">
+            ${c.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setReciterCategory(cat) {
+      state.reciterCategory = cat;
+      renderReciterFilters();
+      renderReciters(document.getElementById('reciterSearch').value);
+    }
+
+    function renderReciters(filter = '') {
+      const grid = document.getElementById('recitersGrid');
+      const q = filter.trim().toLowerCase();
+      const filtered = RECITERS.filter(r => {
+        const matchCat = state.reciterCategory === 'all' || r.cat === state.reciterCategory;
+        const matchText = r.name.toLowerCase().includes(q) || r.badge.includes(q) || String(r.id) === q;
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = filtered.map(r => {
+        const isActive = r.id === state.activeReciterId;
+        return `
+          <button onclick="selectReciter(${r.id})"
+            class="glass-card text-right p-4 rounded-2xl flex items-center justify-between gap-3 transition
+            ${isActive ? 'border-gold-400 ring-1 ring-gold-400/50 bg-gold-500/15' : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0
+                ${isActive ? 'bg-gold-500 text-black' : 'bg-white/10 text-gold-300 border border-gold-500/25'}">
+                ${r.id}
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-white truncate">${r.name}</p>
+                <span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-gold-300">${r.badge}</span>
+              </div>
+            </div>
+            <i class="fa-solid ${isActive ? 'fa-volume-high text-gold-300' : 'fa-play text-slate-400'} shrink-0"></i>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectReciter(id) {
+      state.activeReciterId = id;
+      localStorage.setItem('qp_reciter', id);
+      const r = RECITERS.find(x => x.id === id);
+      document.getElementById('playerReciterName').textContent = r.name;
+      document.getElementById('homeActiveReciter').textContent = r.name;
+      renderReciters(document.getElementById('reciterSearch').value);
+      showToast(`قورئانخوێن دیاریکرا: ${r.name}`);
+      playCurrentSurah();
+    }
+
+    // ==================== AUDIO PLAYER ====================
+    const audioEl = document.getElementById('quranAudio');
+
+    function getAudioUrl(reciter, surahNum) {
+      const padded = String(surahNum).padStart(3, '0');
+      if (reciter.server) {
+        return `${reciter.server}${padded}.mp3`;
+      }
+      const edition = reciter.cdn || 'ar.alafasy';
+      return `https://cdn.islamic.network/quran/audio-surah/128/${edition}/${surahNum}.mp3`;
+    }
+
+    function playCurrentSurah() {
+      const r = RECITERS.find(x => x.id === state.activeReciterId) || RECITERS[54];
+      const surah = SURAHS.find(s => s.n === state.currentSurah);
+      document.getElementById('playerReciterName').textContent = r.name;
+      document.getElementById('playerSurahTitle').textContent = `سوورەتی ${surah.ku} (${surah.ar})`;
+
+      audioEl.src = getAudioUrl(r, state.currentSurah);
+      audioEl.play().then(() => {
+        updatePlayIcon(true);
+      }).catch(() => {
+        // Fallback to Alafasy if stream fails
+        audioEl.src = `https://server8.mp3quran.net/afs/${String(state.currentSurah).padStart(3, '0')}.mp3`;
+        audioEl.play().then(() => updatePlayIcon(true)).catch(() => {
+          showToast('کێشە لە پەخشکردنی دەنگ هەیە، تکایە دووبارە هەوڵبدەرەوە.');
+        });
+      });
+    }
+
+    function togglePlay() {
+      if (!audioEl.src) {
+        playCurrentSurah();
+        return;
+      }
+      if (audioEl.paused) {
+        audioEl.play();
+        updatePlayIcon(true);
+      } else {
+        audioEl.pause();
+        updatePlayIcon(false);
+      }
+    }
+
+    function updatePlayIcon(playing) {
+      const btn = document.getElementById('playPauseBtn');
+      btn.innerHTML = playing ? '<i class="fa-solid fa-pause text-base"></i>' : '<i class="fa-solid fa-play text-base"></i>';
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec)) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      const seek = document.getElementById('audioSeek');
+      if (audioEl.duration) {
+        seek.value = (audioEl.currentTime / audioEl.duration) * 100;
+        document.getElementById('audioCurrentTime').textContent = formatTime(audioEl.currentTime);
+        document.getElementById('audioDuration').textContent = formatTime(audioEl.duration);
+      }
+    });
+
+    document.getElementById('audioSeek').addEventListener('input', (e) => {
+      if (audioEl.duration) {
+        audioEl.currentTime = (e.target.value / 100) * audioEl.duration;
+      }
+    });
+
+    audioEl.addEventListener('ended', () => nextSurah(true));
+
+    // ==================== ZIKRAKAN ====================
+    function switchZikrType(type) {
+      state.zikrType = type;
+      const btnM = document.getElementById('btnMorning');
+      const btnE = document.getElementById('btnEvening');
+      if (type === 'morning') {
+        btnM.className = 'px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 bg-gold-500 text-black border-gold-300';
+        btnE.className = 'px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 glass-card text-white border-gold-500/25';
+      } else {
+        btnE.className = 'px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 bg-gold-500 text-black border-gold-300';
+        btnM.className = 'px-4 py-2.5 rounded-xl text-sm font-bold border transition flex items-center gap-2 glass-card text-white border-gold-500/25';
+      }
+      renderZikrList();
+    }
+
+    function tapZikr(id) {
+      if (state.zikrRemaining[id] > 0) {
+        state.zikrRemaining[id]--;
+        saveZikrCounts();
+        renderZikrList();
+        if (state.zikrRemaining[id] === 0) {
+          showToast('ماشاءاللە! ئەم زیکرە تەواوبوو ✓');
+        }
+      }
+    }
+
+    function resetSingleZikr(id, total, e) {
+      e.stopPropagation();
+      state.zikrRemaining[id] = total;
+      saveZikrCounts();
+      renderZikrList();
+    }
+
+    function resetAllZikr() {
+      ZIKR_DATA[state.zikrType].items.forEach(item => {
+        state.zikrRemaining[item.id] = item.count;
+      });
+      saveZikrCounts();
+      renderZikrList();
+      showToast('هەموو زیکرەکانی ئەم بەشە ڕیسێتکرانەوە.');
+    }
+
+    function updateHomeZikrSummary() {
+      const mDone = ZIKR_DATA.morning.items.filter(i => state.zikrRemaining[i.id] === 0).length;
+      const eDone = ZIKR_DATA.evening.items.filter(i => state.zikrRemaining[i.id] === 0).length;
+      document.getElementById('homeMorningStatus').textContent = `${mDone} / ${ZIKR_DATA.morning.items.length} تەواو`;
+      document.getElementById('homeEveningStatus').textContent = `${eDone} / ${ZIKR_DATA.evening.items.length} تەواو`;
+    }
+
+    function renderZikrList() {
+      const section = ZIKR_DATA[state.zikrType];
+      document.getElementById('zikrTimeNote').textContent = section.timeNote;
+      document.getElementById('zikrSourceNote').textContent = section.sourceNote;
+
+      const totalItems = section.items.length;
+      const completedItems = section.items.filter(i => state.zikrRemaining[i.id] === 0).length;
+      const pct = Math.round((completedItems / totalItems) * 100);
+      document.getElementById('zikrOverallText').textContent = `${completedItems} لە ${totalItems} تەواوبووە (${pct}٪)`;
+      document.getElementById('zikrOverallBar').style.width = `${pct}%`;
+
+      const container = document.getElementById('zikrList');
+      container.innerHTML = section.items.map(item => {
+        const rem = state.zikrRemaining[item.id];
+        const done = rem === 0;
+        const doneCount = item.count - rem;
+        const itemPct = Math.round((doneCount / item.count) * 100);
+
+        return `
+          <div class="glass-card rounded-3xl p-5 md:p-6 space-y-4 ${done ? 'zikr-completed' : ''}">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-500/20 pb-3">
+              <h3 class="text-base md:text-lg font-bold text-gold-300">${item.title}</h3>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-3 py-1 rounded-full bg-white/10 text-slate-200">کۆی جار: ${item.count}</span>
+                <button onclick="resetSingleZikr('${item.id}', ${item.count}, event)" title="ڕیسێتکردنەوەی ئەم زیکرە"
+                  class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-slate-200 transition flex items-center gap-1">
+                  <i class="fa-solid fa-rotate-right"></i> ڕیسێت
+                </button>
+              </div>
+            </div>
+
+            <p class="font-quran text-2xl md:text-[27px] leading-[2.15] text-white text-right">
+              ${item.ar}
+            </p>
+
+            <p class="text-xs md:text-sm text-slate-200/85 leading-relaxed bg-black/20 p-3.5 rounded-2xl border border-white/5">
+              ${item.ku}
+            </p>
+
+            <!-- Progress Line -->
+            <div class="w-full h-2 rounded-full bg-black/40 overflow-hidden">
+              <div class="h-full transition-all duration-300"
+                style="width: ${itemPct}%; background: ${done ? '#10b981' : 'linear-gradient(90deg, var(--accent), var(--gold))'};"></div>
+            </div>
+
+            <!-- Interactive Counter Button -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <div class="text-sm font-bold ${done ? 'text-emerald-300' : 'text-gold-300'}">
+                ${done
+                  ? '<i class="fa-solid fa-circle-check ml-1"></i> تەواوبوو ✓ (ماشاءاللە)'
+                  : `ئەوەندە جار ماوە بیخوێنیت: <span class="text-xl text-white mx-1">${rem}</span> جار`}
+              </div>
+
+              <button onclick="tapZikr('${item.id}')" ${done ? 'disabled' : ''}
+                class="tap-btn w-full sm:w-auto px-7 py-3 rounded-2xl font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-lg
+                ${done
+                  ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 cursor-default'
+                  : 'bg-gradient-to-l from-gold-300 to-gold-500 text-black hover:brightness-110 cursor-pointer'}">
+                ${done ? '<i class="fa-solid fa-check"></i> تەواوبوو' : `<i class="fa-solid fa-hand-pointer"></i> کرتە بکە (${rem} ماوە)`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateHomeZikrSummary();
+    }
+
+    // ==================== INITIALIZATION ====================
+    document.getElementById('surahSearch').addEventListener('input', (e) => renderSurahList(e.target.value));
+    document.getElementById('reciterSearch').addEventListener('input', (e) => renderReciters(e.target.value));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTheme(state.theme);
+      initZikrCounts();
+
+      const activeRec = RECITERS.find(r => r.id === state.activeReciterId) || RECITERS[54];
+      document.getElementById('homeActiveReciter').textContent = activeRec.name;
+      document.getElementById('playerReciterName').textContent = activeRec.name;
+
+      renderSurahList();
+      selectSurah(1, false);
+      renderReciterFilters();
+      renderReciters();
+      renderZikrList();
+    });
+  </script>
+</body>
+</html>
