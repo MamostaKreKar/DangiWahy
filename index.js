@@ -1,245 +1,527 @@
-/**
- * ============================================================
- *   ئەپلیکەیشنی: نوری قورئان (Nuri Quran Pro)
- *   تایبەتمەندییەکان: گۆڕینی ٥ ڕووکاری ڕەنگ، گەڕانی ٨٠ قورئانخوێن،
- *   ژمێریاری زیرەکی زیکرەکان، و کۆنتڕۆڵی دەنگی قورئان.
- * ============================================================
- */
+/* ==========================================================================
+   DangyWahy (دەنگی وەحی) — Master Application Script (index.js)
+   ========================================================================== */
 
-const NuriQuranApp = {
-  // 1. زانیاری گشتی ئەپەکە
-  config: {
-    appName: "نوری قورئان",
-    defaultTheme: "green",
-    themes: ["green", "brown", "black", "red", "purple"],
-    storageKeys: {
-      theme: "nuri_quran_theme",
-      zikrProgress: "nuri_quran_zikr_progress",
-      lastSurah: "nuri_quran_last_surah"
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------------------
+     1. TRANSLATIONS (ckb, kmr, en, ar, de)
+     ------------------------------------------------------------------------ */
+  const TRANSLATIONS = {
+    ckb: {
+      dir: 'rtl',
+      appTitle: 'دەنگی وەحی',
+      appSubtitle: 'DangyWahy • بانگدان، ٢٠٠ قورئانخوێن و زیکرەکان',
+      navHome: 'سەرەکی',
+      navQuran: 'موشحەف',
+      navQuranShort: 'موشحەف',
+      navReciters: 'قورئانخوێنەکان (٢٠٠)',
+      navZikr: 'زیکرەکان',
+      navZikrShort: 'زیکر',
+      navAdhan: 'بانگدان',
+      navSettings: 'Settings',
+      colorLabel: 'ڕەنگ:',
+      heroHeading: 'بەخێربێیت بۆ ئەپلیکەیشنی دەنگی وەحی',
+      heroDesc: 'قورئانی پیرۆز بخوێنەرەوە بە شێوازی کتێبی ڕازاوە، گوێ بگرە لە دەنگی ٢٠٠ قورئانخوێن، کاتەکانی بانگدان لە شارەکانی کوردستان ببینە، و زیکرەکانت لەگەڵ ئاگادارکەرەوەی هەر کاتژمێرێکی قورئان خوێندن ئەنجام بدە.',
+      readQuran: 'خوێندنەوەی قورئان',
+      adhanTimes: 'کاتەکانی بانگدان',
+      featuredAyah: 'ئایەتی هەڵبژێردراو',
+      featuredTranslation: '«ئاگاداربن، تەنها بە یادی خوا دڵەکان ئارام دەبن.» — سوورەتی الرعد: ٢٨',
+      surahs114: '١١٤ سوورەت',
+      morningZikr: 'زیکرەکانی بەیانیان',
+      eveningZikr: 'زیکرەکانی ئێواران',
+      tahyatTab: 'تەحیات',
+      tasbihatTab: 'تەسبیحات',
+      prayerGuideBtn: '🕌 فێربوونی نوێژ',
+      prayerGuideShort: 'فێربوونی نوێژ',
+      resetBtn: 'ڕیسێتکردنەوە',
+      zikrProgress: 'پێشکەوتنی زیکرەکان',
+      hourlyLabel: 'ئاگادارکەرەوەی هەر ١ کاتژمێر',
+      reminderTitle: 'کاتی قورئان خوێندنە',
+      reminderBody: 'یەک کاتژمێر تێپەڕی؛ دەرفەتێک بۆ خوێندنەوەی چەند ئایەتێک لە قورئانی پیرۆز و ئارامکردنەوەی دڵ تەرخان بکە.',
+      openQuran: 'کردنەوەی قورئان',
+      closeBtn: 'داخستن',
+      testBtn: 'تاقیکردنەوە',
+      prevSurah: 'سوورەتی پێشوو',
+      nextSurah: 'سوورەتی دواتر',
+      fontSizeLabel: 'قەبارەی فۆنت:',
+      listenBtn: 'گوێگرتن',
+      recitersHint: 'کرتە لە هەر قورئانخوێنێک بکە بۆ ئەوەی وەک قاریی سەرەکی دیاری بکرێت.',
+      adhanTitle: 'بەشی بانگدان (شارەکانی کوردستان)',
+      adhanDesc: 'شارەکەت هەڵبژێرە تا کاتەکانی بانگ ببینیت و لە کاتی هەر بانگێکدا دەنگ و ئاگادارکەرەوە لێ بدرێت.',
+      testAdhan: 'تاقیکردنەوەی بانگ',
+      stopBtn: 'ڕاگرتن',
+      selectedCity: 'شاری هەڵبژێردراو',
+      currentTime: 'کاتی ئێستا',
+      nextAdhan: 'بانگی داهاتوو',
+      notifNote: 'تێبینی: بۆ کارکردنی نۆتیفیکەیشن لە براوزەردا، مۆڵەتی Notifications بدە.',
+      settingsTitle: 'Settings — ڕێکخستنەکان',
+      settingsDesc: 'زمان، ڕەنگی ڕووکار، کاتی بانگدان، ئاگادارکەرەوەی هەر کاتژمێر و وەتسئەپ ڕێک بخە.',
+      languageTitle: 'زمان (Languages)',
+      themeTitle: 'ڕەنگی ڕووکار (Themes)',
+      autoAdhanLabel: 'بانگی خۆکار',
+      autoAdhanSub: 'دەنگ لە کاتی بانگ',
+      toggleBtn: 'گۆڕین',
+      whatsappSub: 'کردنەوەی چاتی وەتسئەپ'
+    },
+    kmr: {
+      dir: 'rtl',
+      appTitle: 'دەنگی وەحی',
+      appSubtitle: 'DangyWahy • بانگدان، ٢٠٠ قاری و زیکر',
+      navHome: 'سەرەکی',
+      navQuran: 'موشحەف',
+      navQuranShort: 'موشحەف',
+      navReciters: 'قاری (٢٠٠)',
+      navZikr: 'زیکر',
+      navZikrShort: 'زیکر',
+      navAdhan: 'بانگدان',
+      navSettings: 'Settings',
+      colorLabel: 'رەنگ:',
+      heroHeading: 'بخێرهاتی بۆ ئەپلیکەیشنا دەنگی وەحی',
+      heroDesc: 'قورئانێ بخوینە، گوهدارییا ٢٠٠ قارییان بکە، دەمێن بانگدانێ ل باژێرێن کوردستانێ ببینە و زیکرێن خۆ ب هشیارکرنا هەر دەمژمێرەکێ بکە.',
+      readQuran: 'خاندنا قورئانێ',
+      adhanTimes: 'دەمێن بانگدانێ',
+      featuredAyah: 'ئایەتا هەلبژارتی',
+      featuredTranslation: '«بزانن بتنێ ب بیرائینانا خودێ دل ئارام دبن.» — سوورەتا الرعد: ٢٨',
+      surahs114: '١١٤ سوورەت',
+      morningZikr: 'زیکرێن سپێدێ',
+      eveningZikr: 'زیکرێن ئێڤاری',
+      tahyatTab: 'تەحیات',
+      tasbihatTab: 'تەسبیحات',
+      prayerGuideBtn: '🕌 فێربوونا نڤێژێ',
+      prayerGuideShort: 'فێربوونا نڤێژێ',
+      resetBtn: 'ژ نوو دەستپێکرن',
+      zikrProgress: 'پێشکەفتنا زیکران',
+      hourlyLabel: 'هشیارکرنا هەر ١ دەمژمێر',
+      reminderTitle: 'دەمێ خاندنا قورئانێ یە',
+      reminderBody: 'ئێک دەمژمێر بۆری؛ دەمێ خاندنا چەند ئایەتان ژ قورئانا پیروزە.',
+      openQuran: 'ڤەکرنا قورئانێ',
+      closeBtn: 'گرتن',
+      testBtn: 'تاقیکرن',
+      prevSurah: 'سوورەتا بەرێ',
+      nextSurah: 'سوورەتا دی',
+      fontSizeLabel: 'مەزناهیا خەتێ:',
+      listenBtn: 'گوهداری',
+      recitersHint: 'ل سەر هەر قارییەکێ بکە دا ببیتە قارییێ سەرەکی.',
+      adhanTitle: 'پشکا بانگدانێ (باژێرێن کوردستانێ)',
+      adhanDesc: 'باژێرێ خۆ هەلبژێرە دا دەمێن بانگدانێ ببینی و د دەمێ بانگێ دا دەنگ بهێت.',
+      testAdhan: 'تاقیکرنا بانگێ',
+      stopBtn: 'راوەستاندن',
+      selectedCity: 'باژێرێ هەلبژارتی',
+      currentTime: 'دەمێ نها',
+      nextAdhan: 'بانگا بهێت',
+      notifNote: 'تێبینی: مولەتا Notifications بدە دا هشیارکرن کار بکەت.',
+      settingsTitle: 'Settings — رێکخستن',
+      settingsDesc: 'زمان، رەنگ، بانگدان، هشیارکرنا دەمژمێری و واتسئەپ رێک بێخە.',
+      languageTitle: 'زمان (Languages)',
+      themeTitle: 'رەنگێ رووکاری (Themes)',
+      autoAdhanLabel: 'بانگا خۆکار',
+      autoAdhanSub: 'دەنگ د دەمێ بانگێ دا',
+      toggleBtn: 'گوهرین',
+      whatsappSub: 'ڤەکرنا چاتا واتسئەپ'
+    },
+    en: {
+      dir: 'ltr',
+      appTitle: 'DangyWahy',
+      appSubtitle: 'DangyWahy • Adhan, 200 Reciters & Azkar',
+      navHome: 'Home',
+      navQuran: 'Mushaf',
+      navQuranShort: 'Mushaf',
+      navReciters: 'Reciters (200)',
+      navZikr: 'Azkar',
+      navZikrShort: 'Azkar',
+      navAdhan: 'Bangdan',
+      navSettings: 'Settings',
+      colorLabel: 'Theme:',
+      heroHeading: 'Welcome to DangyWahy',
+      heroDesc: 'Read the Quran in a mushaf layout, listen to 200 reciters, view Kurdistan prayer times with automatic Adhan, and track morning/evening Azkar with hourly Quran reminders.',
+      readQuran: 'Read Quran',
+      adhanTimes: 'Adhan Times',
+      featuredAyah: 'Featured Verse',
+      featuredTranslation: '“Verily, in the remembrance of Allah do hearts find rest.” — Ar-Ra’d: 28',
+      surahs114: '114 Surahs',
+      morningZikr: 'Morning Azkar',
+      eveningZikr: 'Evening Azkar',
+      tahyatTab: 'Tahyat',
+      tasbihatTab: 'Tasbihat',
+      prayerGuideBtn: '🕌 Prayer Guide',
+      prayerGuideShort: 'Prayer Guide',
+      resetBtn: 'Reset',
+      zikrProgress: 'Azkar Progress',
+      hourlyLabel: 'Hourly Reminder (Every 1h)',
+      reminderTitle: 'Time to Read Quran',
+      reminderBody: 'One hour has passed. Take a moment to recite verses from the Holy Quran.',
+      openQuran: 'Open Quran',
+      closeBtn: 'Close',
+      testBtn: 'Test',
+      prevSurah: 'Previous',
+      nextSurah: 'Next',
+      fontSizeLabel: 'Font Size:',
+      listenBtn: 'Listen',
+      recitersHint: 'Click any reciter to set as active and play.',
+      adhanTitle: 'Bangdan (Kurdistan Cities)',
+      adhanDesc: 'Select a Kurdistan city to view prayer times and receive Adhan alerts.',
+      testAdhan: 'Test Adhan',
+      stopBtn: 'Stop',
+      selectedCity: 'Selected City',
+      currentTime: 'Current Time',
+      nextAdhan: 'Next Adhan',
+      notifNote: 'Note: Allow browser Notifications permission for alerts.',
+      settingsTitle: 'Settings',
+      settingsDesc: 'Manage language, themes, Adhan alerts, hourly reminders, and WhatsApp.',
+      languageTitle: 'Languages',
+      themeTitle: 'Themes',
+      autoAdhanLabel: 'Auto Adhan',
+      autoAdhanSub: 'Play sound on Adhan',
+      toggleBtn: 'Toggle',
+      whatsappSub: 'Open WhatsApp chat'
+    },
+    ar: {
+      dir: 'rtl',
+      appTitle: 'دەنگی وەحی | DangyWahy',
+      appSubtitle: 'DangyWahy • الأذان، ٢٠٠ قارئ والأذكار',
+      navHome: 'الرئيسية',
+      navQuran: 'المصحف',
+      navQuranShort: 'المصحف',
+      navReciters: 'القراء (٢٠٠)',
+      navZikr: 'الأذكار',
+      navZikrShort: 'الأذكار',
+      navAdhan: 'الأذان',
+      navSettings: 'Settings',
+      colorLabel: 'اللون:',
+      heroHeading: 'مرحباً بك في تطبيق DangyWahy',
+      heroDesc: 'اقرأ القرآن الكريم، استمع إلى ٢٠٠ قارئ، تابع مواقيت الأذان في مدن كردستان، وأتم أذكار الصباح والمساء مع تذكير كل ساعة لقراءة القرآن.',
+      readQuran: 'قراءة القرآن',
+      adhanTimes: 'مواقيت الأذان',
+      featuredAyah: 'آية مختارة',
+      featuredTranslation: '﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾ — الرعد: ٢٨',
+      surahs114: '١١٤ سورة',
+      morningZikr: 'أذكار الصباح',
+      eveningZikr: 'أذكار المساء',
+      tahyatTab: 'التحيات',
+      tasbihatTab: 'التسبيحات',
+      prayerGuideBtn: '🕌 تعلم الصلاة',
+      prayerGuideShort: 'تعلم الصلاة',
+      resetBtn: 'إعادة ضبط',
+      zikrProgress: 'تقدم الأذكار',
+      hourlyLabel: 'تذكير كل ساعة',
+      reminderTitle: 'حان وقت قراءة القرآن',
+      reminderBody: 'مرت ساعة كاملة؛ خصص وقتاً لتلاوة آيات من القرآن الكريم.',
+      openQuran: 'فتح القرآن',
+      closeBtn: 'إغلاق',
+      testBtn: 'تجربة',
+      prevSurah: 'السورة السابقة',
+      nextSurah: 'السورة التالية',
+      fontSizeLabel: 'حجم الخط:',
+      listenBtn: 'استماع',
+      recitersHint: 'اضغط على أي قارئ لتعيينه وتشغيل التلاوة.',
+      adhanTitle: 'الأذان (مدن كردستان)',
+      adhanDesc: 'اختر مدينة في كردستان لعرض مواقيت الأذان وتفعيل التنبيه الصوتي.',
+      testAdhan: 'تجربة الأذان',
+      stopBtn: 'إيقاف',
+      selectedCity: 'المدينة المختارة',
+      currentTime: 'الوقت الحالي',
+      nextAdhan: 'الأذان القادم',
+      notifNote: 'ملاحظة: فعّل إذن Notifications في المتصفح لتلقي التنبيهات.',
+      settingsTitle: 'Settings — الإعدادات',
+      settingsDesc: 'تحكم باللغة، الألوان، الأذان، التذكير الساعي وواتساب.',
+      languageTitle: 'اللغات (Languages)',
+      themeTitle: 'السمات (Themes)',
+      autoAdhanLabel: 'الأذان التلقائي',
+      autoAdhanSub: 'تشغيل الصوت عند الأذان',
+      toggleBtn: 'تبديل',
+      whatsappSub: 'فتح محادثة واتساب'
+    },
+    de: {
+      dir: 'ltr',
+      appTitle: 'DangyWahy',
+      appSubtitle: 'DangyWahy • Adhan, 200 Rezitatoren & Azkar',
+      navHome: 'Start',
+      navQuran: 'Mushaf',
+      navQuranShort: 'Mushaf',
+      navReciters: 'Rezitatoren (200)',
+      navZikr: 'Azkar',
+      navZikrShort: 'Azkar',
+      navAdhan: 'Bangdan',
+      navSettings: 'Settings',
+      colorLabel: 'Farbe:',
+      heroHeading: 'Willkommen bei DangyWahy',
+      heroDesc: 'Lese den Koran, höre 200 Rezitatoren, sehe Gebetszeiten in Kurdistan mit automatischem Adhan und nutze stündliche Koran-Erinnerungen.',
+      readQuran: 'Koran lesen',
+      adhanTimes: 'Adhan-Zeiten',
+      featuredAyah: 'Ausgewählter Vers',
+      featuredTranslation: '„Wahrlich, im Gedenken Allahs finden die Herzen Ruhe.“ — Ar-Ra’d: 28',
+      surahs114: '114 Suren',
+      morningZikr: 'Morgen-Azkar',
+      eveningZikr: 'Abend-Azkar',
+      tahyatTab: 'Tahyat',
+      tasbihatTab: 'Tasbihat',
+      prayerGuideBtn: '🕌 Gebetsanleitung',
+      prayerGuideShort: 'Gebetsanleitung',
+      resetBtn: 'Zurücksetzen',
+      zikrProgress: 'Azkar-Fortschritt',
+      hourlyLabel: 'Stündliche Erinnerung',
+      reminderTitle: 'Zeit zum Koranlesen',
+      reminderBody: 'Eine Stunde ist vergangen. Nimm dir Zeit für ein paar Verse aus dem Koran.',
+      openQuran: 'Koran öffnen',
+      closeBtn: 'Schließen',
+      testBtn: 'Testen',
+      prevSurah: 'Vorherige',
+      nextSurah: 'Nächste',
+      fontSizeLabel: 'Schriftgröße:',
+      listenBtn: 'Anhören',
+      recitersHint: 'Wähle einen Rezitator zum Abspielen.',
+      adhanTitle: 'Bangdan (Städte in Kurdistan)',
+      adhanDesc: 'Wähle eine Stadt in Kurdistan für Gebetszeiten und Adhan-Alarm.',
+      testAdhan: 'Adhan testen',
+      stopBtn: 'Stopp',
+      selectedCity: 'Gewählte Stadt',
+      currentTime: 'Aktuelle Zeit',
+      nextAdhan: 'Nächster Adhan',
+      notifNote: 'Hinweis: Erlaube Benachrichtigungen im Browser.',
+      settingsTitle: 'Settings — Einstellungen',
+      settingsDesc: 'Sprache, Themes, Adhan, stündliche Erinnerung und WhatsApp verwalten.',
+      languageTitle: 'Sprachen (Languages)',
+      themeTitle: 'Themes',
+      autoAdhanLabel: 'Auto-Adhan',
+      autoAdhanSub: 'Ton beim Adhan abspielen',
+      toggleBtn: 'Umschalten',
+      whatsappSub: 'WhatsApp-Chat öffnen'
     }
-  },
+  };
 
-  // 2. دۆخی ئێستای ئەپەکە (State)
-  state: {
-    currentTab: "quran",
-    currentReciter: null,
-    isPlaying: false,
-    audioPlayer: new Audio(),
-    fontSize: 28
-  },
+  /* ------------------------------------------------------------------------
+     2. KURDISTAN CITIES & 114 SURAHS
+     ------------------------------------------------------------------------ */
+  const KURDISTAN_CITIES = {
+    sulaymaniyah: { name: 'سلێمانی', lat: 35.5613, lng: 45.4308 },
+    erbil:        { name: 'هەولێر',   lat: 36.1911, lng: 44.0092 },
+    duhok:        { name: 'دهۆک',     lat: 36.8669, lng: 42.9503 },
+    kirkuk:       { name: 'کەرکووک',  lat: 35.4681, lng: 44.3922 },
+    halabja:      { name: 'هەڵەبجە',  lat: 35.1778, lng: 45.9861 },
+    soran:        { name: 'سۆران',    lat: 36.6531, lng: 44.5444 },
+    zakho:        { name: 'زاخۆ',     lat: 37.1436, lng: 42.6859 },
+    koya:         { name: 'کۆیە',     lat: 36.0829, lng: 44.6287 },
+    kalar:        { name: 'کەلار',    lat: 34.6275, lng: 45.3247 }
+  };
 
-  // 3. دەستپێکردنی ئەپەکە
-  init() {
-    this.loadTheme();
-    this.bindThemeButtons();
-    this.bindNavigation();
-    this.bindFontControls();
-    this.bindAudioEvents();
-    this.loadZikrProgress();
-    console.log(`✅ ${this.config.appName} بە سەرکەوتوویی چالاک کرا!`);
-  },
+  const SURAHS = [
+    { n: 1, ar: 'الفاتحة', ku: 'فاتیحە', a: 7 }, { n: 2, ar: 'البقرة', ku: 'بەقەرە', a: 286 },
+    { n: 3, ar: 'آل عمران', ku: 'ئالی عیمران', a: 200 }, { n: 4, ar: 'النساء', ku: 'نیسا', a: 176 },
+    { n: 5, ar: 'المائدة', ku: 'مائیدە', a: 120 }, { n: 6, ar: 'الأنعام', ku: 'ئەنعام', a: 165 },
+    { n: 7, ar: 'الأعراف', ku: 'ئەعراف', a: 206 }, { n: 8, ar: 'الأنفال', ku: 'ئەنفال', a: 75 },
+    { n: 9, ar: 'التوبة', ku: 'تەوبە', a: 129 }, { n: 10, ar: 'يونس', ku: 'یوونس', a: 109 },
+    { n: 11, ar: 'هود', ku: 'هوود', a: 123 }, { n: 12, ar: 'يوسف', ku: 'یووسف', a: 111 },
+    { n: 13, ar: 'الرعد', ku: 'ڕەعد', a: 43 }, { n: 14, ar: 'إبراهيم', ku: 'ئیبراهیم', a: 52 },
+    { n: 15, ar: 'الحجر', ku: 'حیجر', a: 99 }, { n: 16, ar: 'النحل', ku: 'نەحل', a: 128 },
+    { n: 17, ar: 'الإسراء', ku: 'ئیسرا', a: 111 }, { n: 18, ar: 'الكهف', ku: 'کەهف', a: 110 },
+    { n: 19, ar: 'مريم', ku: 'مەریەم', a: 98 }, { n: 20, ar: 'طه', ku: 'تاها', a: 135 },
+    { n: 21, ar: 'الأنبياء', ku: 'ئەنبیا', a: 112 }, { n: 22, ar: 'الحج', ku: 'حەج', a: 78 },
+    { n: 23, ar: 'المؤمنون', ku: 'موئمینوون', a: 118 }, { n: 24, ar: 'النور', ku: 'نوور', a: 64 },
+    { n: 25, ar: 'الفرقان', ku: 'فورقان', a: 77 }, { n: 26, ar: 'الشعراء', ku: 'شوعەرا', a: 227 },
+    { n: 27, ar: 'النمل', ku: 'نەمل', a: 93 }, { n: 28, ar: 'القصص', ku: 'قەسەس', a: 88 },
+    { n: 29, ar: 'العنكبوت', ku: 'عەنکەبووت', a: 69 }, { n: 30, ar: 'الروم', ku: 'ڕووم', a: 60 },
+    { n: 31, ar: 'لقمان', ku: 'لوقمان', a: 34 }, { n: 32, ar: 'السجدة', ku: 'سەجدە', a: 30 },
+    { n: 33, ar: 'الأحزاب', ku: 'ئەحزاب', a: 73 }, { n: 34, ar: 'سبأ', ku: 'سەبەئـ', a: 54 },
+    { n: 35, ar: 'فاطر', ku: 'فاتر', a: 45 }, { n: 36, ar: 'يس', ku: 'یاسین', a: 83 },
+    { n: 37, ar: 'الصافات', ku: 'سافات', a: 182 }, { n: 38, ar: 'ص', ku: 'ساد', a: 88 },
+    { n: 39, ar: 'الزمر', ku: 'زومەر', a: 75 }, { n: 40, ar: 'غافر', ku: 'غافر', a: 85 },
+    { n: 41, ar: 'فصلت', ku: 'فوسسیلەت', a: 54 }, { n: 42, ar: 'الشورى', ku: 'شوورا', a: 53 },
+    { n: 43, ar: 'الزخرف', ku: 'زوخروف', a: 89 }, { n: 44, ar: 'الدخان', ku: 'دوخان', a: 59 },
+    { n: 45, ar: 'الجاثية', ku: 'جاسییە', a: 37 }, { n: 46, ar: 'الأحقاف', ku: 'ئەحقاف', a: 35 },
+    { n: 47, ar: 'محمد', ku: 'موحەممەد', a: 38 }, { n: 48, ar: 'الفتح', ku: 'فەتح', a: 29 },
+    { n: 49, ar: 'الحجرات', ku: 'حوجورات', a: 18 }, { n: 50, ar: 'ق', ku: 'قاف', a: 45 },
+    { n: 51, ar: 'الذاريات', ku: 'زاریات', a: 60 }, { n: 52, ar: 'الطور', ku: 'توور', a: 49 },
+    { n: 53, ar: 'النجم', ku: 'نەجم', a: 62 }, { n: 54, ar: 'القمر', ku: 'قەمەر', a: 55 },
+    { n: 55, ar: 'الرحمن', ku: 'ڕەحمان', a: 78 }, { n: 56, ar: 'الواقعة', ku: 'واقیعە', a: 96 },
+    { n: 57, ar: 'الحديد', ku: 'حەدید', a: 29 }, { n: 58, ar: 'المجادلة', ku: 'موجادەلە', a: 22 },
+    { n: 59, ar: 'الحشر', ku: 'حەشر', a: 24 }, { n: 60, ar: 'الممتحنة', ku: 'مومتەحینە', a: 13 },
+    { n: 61, ar: 'الصف', ku: 'سەف', a: 14 }, { n: 62, ar: 'الجمعة', ku: 'جوموعە', a: 11 },
+    { n: 63, ar: 'المنافقون', ku: 'مونافیقوون', a: 11 }, { n: 64, ar: 'التغابن', ku: 'تەغابون', a: 18 },
+    { n: 65, ar: 'الطلاق', ku: 'تەڵاق', a: 12 }, { n: 66, ar: 'التحريم', ku: 'تەحریم', a: 12 },
+    { n: 67, ar: 'الملك', ku: 'مولک', a: 30 }, { n: 68, ar: 'القلم', ku: 'قەلەم', a: 52 },
+    { n: 69, ar: 'الحاقة', ku: 'حاققە', a: 52 }, { n: 70, ar: 'المعارج', ku: 'مەعارج', a: 44 },
+    { n: 71, ar: 'نوح', ku: 'نووح', a: 28 }, { n: 72, ar: 'الجن', ku: 'جن', a: 28 },
+    { n: 73, ar: 'المزمل', ku: 'موزەمیل', a: 20 }, { n: 74, ar: 'المدثر', ku: 'مودەسیر', a: 56 },
+    { n: 75, ar: 'القيامة', ku: 'قیامەت', a: 40 }, { n: 76, ar: 'الإنسان', ku: 'ئینسان', a: 31 },
+    { n: 77, ar: 'المرسلات', ku: 'مورسەلات', a: 50 }, { n: 78, ar: 'النبأ', ku: 'نەبەئـ', a: 40 },
+    { n: 79, ar: 'النازعات', ku: 'نازیعات', a: 46 }, { n: 80, ar: 'عبس', ku: 'عەبەسە', a: 42 },
+    { n: 81, ar: 'التكوير', ku: 'تەکویر', a: 29 }, { n: 82, ar: 'الانفطار', ku: 'ئینفیتار', a: 19 },
+    { n: 83, ar: 'المطففين', ku: 'موتەفیفین', a: 36 }, { n: 84, ar: 'الانشقاق', ku: 'ئینشیقاق', a: 25 },
+    { n: 85, ar: 'البروج', ku: 'بورووج', a: 22 }, { n: 86, ar: 'الطارق', ku: 'تارق', a: 17 },
+    { n: 87, ar: 'الأعلى', ku: 'ئەعلا', a: 19 }, { n: 88, ar: 'الغاشية', ku: 'غاشییە', a: 26 },
+    { n: 89, ar: 'الفجر', ku: 'فەجر', a: 30 }, { n: 90, ar: 'البلد', ku: 'بەلەد', a: 20 },
+    { n: 91, ar: 'الشمس', ku: 'شەمس', a: 15 }, { n: 92, ar: 'الليل', ku: 'لەیل', a: 21 },
+    { n: 93, ar: 'الضحى', ku: 'زوحا', a: 11 }, { n: 94, ar: 'الشرح', ku: 'شەرح', a: 8 },
+    { n: 95, ar: 'التين', ku: 'تین', a: 8 }, { n: 96, ar: 'العلق', ku: 'عەلەق', a: 19 },
+    { n: 97, ar: 'القدر', ku: 'قەدر', a: 5 }, { n: 98, ar: 'البينة', ku: 'بەیینە', a: 8 },
+    { n: 99, ar: 'الزلزلة', ku: 'زەلزەلە', a: 8 }, { n: 100, ar: 'العاديات', ku: 'عادیات', a: 11 },
+    { n: 101, ar: 'القارعة', ku: 'قارعە', a: 11 }, { n: 102, ar: 'التكاثر', ku: 'تەکاسور', a: 8 },
+    { n: 103, ar: 'العصر', ku: 'عەسر', a: 3 }, { n: 104, ar: 'الهمزة', ku: 'هومەزە', a: 9 },
+    { n: 105, ar: 'الفيل', ku: 'فیل', a: 5 }, { n: 106, ar: 'قريش', ku: 'قورەیش', a: 4 },
+    { n: 107, ar: 'الماعون', ku: 'ماعوون', a: 7 }, { n: 108, ar: 'الكوثر', ku: 'کەوسەر', a: 3 },
+    { n: 109, ar: 'الكافرون', ku: 'کافروون', a: 6 }, { n: 110, ar: 'النصر', ku: 'نەسر', a: 3 },
+    { n: 111, ar: 'المسد', ku: 'مەسەد', a: 5 }, { n: 112, ar: 'الإخلاص', ku: 'ئیخلاص', a: 4 },
+    { n: 113, ar: 'الفلق', ku: 'فەلەق', a: 5 }, { n: 114, ar: 'الناس', ku: 'ناس', a: 6 }
+  ];
 
-  // ----------------------------------------------------------
-  // بەشی ١: بەڕێوەبردنی ٥ ڕووکارەکە (سەوز، قاوەیی، ڕەش، سوور، مۆر)
-  // ----------------------------------------------------------
-  loadTheme() {
-    const savedTheme = localStorage.getItem(this.config.storageKeys.theme) || this.config.defaultTheme;
-    this.applyTheme(savedTheme);
-  },
+  const FALLBACK_AYAHS = {
+    1: [
+      'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+      'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+      'الرَّحْمَٰنِ الرَّحِيمِ',
+      'مَالِكِ يَوْمِ الدِّينِ',
+      'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
+      'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ',
+      'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'
+    ],
+    112: ['قُلْ هُوَ اللَّهُ أَحَدٌ', 'اللَّهُ الصَّمَدُ', 'لَمْ يَلِدْ وَلَمْ يُولَدْ', 'وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ'],
+    113: ['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ', 'مِنْ شَرِّ مَا خَلَقَ', 'وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ', 'وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ', 'وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'],
+    114: ['قُلْ أَعُوذُ بِرَبِّ النَّاسِ', 'مَلِكِ النَّاسِ', 'إِلَٰهِ النَّاسِ', 'مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ', 'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ', 'مِنَ الْجِنَّةِ وَالنَّاسِ']
+  };
 
-  applyTheme(themeName) {
-    if (!this.config.themes.includes(themeName)) return;
-    document.documentElement.setAttribute("data-theme", themeName);
-    localStorage.setItem(this.config.storageKeys.theme, themeName);
+  /* ------------------------------------------------------------------------
+     3. 200 RECITERS & AUDIO SERVERS
+     ------------------------------------------------------------------------ */
+  const RAW_RECITER_NAMES = [
+    'عبدالباسط عبدالصمد – عەبدولباسط عەبدولسەمەد',
+    'مشاري العفاسي – میشاری عەفاسی',
+    'ماهر المعيقلي – ماهر مەعەیقلی',
+    'عبد الرحمن السديس – عەبدولڕەحمان سەدیس',
+    'سعود الشريم – سوود شەریم',
+    'فارس عباد – فارس عەباد',
+    'هاني الرفاعي – هانی ڕیفائی',
+    'ياسر الدوسري – یاسر دەوسەری',
+    'أحمد العجمي – ئەحمەد عەجەمی',
+    'محمد صديق المنشاوي – محەمەد سەدیق مینشاوی',
+    'محمود خليل الحصري – مەحمود خەلیل حوسەری',
+    'مصطفى إسماعيل – موستەفا ئیسماعیل',
+    'محمد أيوب – محەمەد ئەیوب',
+    'علي جابر – عەلی جابیر',
+    'ناصر القطامي – ناسر قەتامی',
+    'عبد الله خياط – عەبدوڵڵا خەیات',
+    'صلاح البدير – سەلاح بودەیر',
+    'إدريس أبكر – ئیدریس ئەبکەر',
+    'توفيق الصايغ – تەوفیق سەیغ',
+    'وليد النائحي – وەلید نائیحی',
+    'عبد الودود حنيف', 'أحمد النفيس', 'عبد العزيز الزهراني', 'خالد الجليل',
+    'بندر بليلة', 'عادل الكلباني', 'عبد المحسن القاسم', 'عبد الله بصفر',
+    'هيثم الدخين', 'رعد الكردي', 'دلشاد شيرزاد', 'شيرزاد عبد الرحمن',
+    'أحمد خضر الطرابلسي', 'محمد اللحيدان', 'عبد الله الموسى', 'محمد البراك',
+    'عبد الرحمن العوسي', 'عبد الرحمن مسعد', 'إسلام صبحي', 'أحمد عامر',
+    'أحمد سعود', 'محمد جبريل', 'محمود علي البنا', 'كامل يوسف البهتيمي',
+    'راغب مصطفى غلوش', 'أبو العينين شعيشع', 'عبد الفتاح الشعشاعي', 'سيد سعيد',
+    'طه الفشني', 'محمد عمران', 'محمود رمضان', 'حمدي الزامل',
+    'محمد عبد الكريم', 'عبد الرشيد صوفي', 'أيمن سويد', 'محمود الشحات أنور',
+    'محمود خليل', 'أحمد نعينع', 'الطبلاوي', 'الشحات محمد أنور',
+    'محمد رفعت', 'علي محمود', 'طه الفشني', 'محمد عبد الوهاب الطنطاوي',
+    'السيد متولي', 'عبد العظيم زاهر', 'محمد الليثي', 'محمد محمود الطبلاوي',
+    'عبد الناصر حرك', 'فتحي المليجي', 'أحمد الرزيقي', 'عبد الله كامل',
+    'محمد أيوب', 'صلاح الهاشم', 'نواف السالم', 'عادل ريان',
+    'عبد العزيز الأحمد', 'عبد الله عواد الجهني', 'خالد القحطاني', 'أحمد الحواشي',
+    'عبد الله الغامدي', 'إبراهيم الأخضر', 'محمد الطبلاوي', 'عبد الرحمن العجمي',
+    'عبد الله عيسى', 'عبد الكريم الدغمي', 'عبد الله الشنقيطي', 'عبد الله الجهني',
+    'أحمد خليل شاهين', 'عبد الرحمن السدحان', 'محمد طاهر', 'عبد الرحمن الشهري',
+    'عمر القزابري', 'يحيى حوى', 'عبد الله كامل', 'محمد المحيسني',
+    'عبد الرحمن السديس', 'أحمد الحذيفي', 'عبد الله عواد الجهني', 'رعد الكردي',
+    'محمد سليمان المحيسني', 'عبدالله كامل', 'أحمد عيسى المعصراوي', 'إبراهيم الجبرين',
+    'إبراهيم العسيري', 'أحمد صابر', 'أحمد الطرابلسي', 'أحمد عامر',
+    'الدوكالي محمد العالم', 'العشري عمران', 'القارئ ياسين', 'جمال شاكر عبدالله',
+    'حمد الدغريري', 'خالد المهنا', 'خالد عبدالكافي', 'داود حمزة',
+    'رشيد إفراد', 'سيد رمضان', 'شيخ أبو بكر الضبي', 'صابر عبدالحكم',
+    'صلاح الهاشم', 'طارق عبدالغني دعوب', 'عادل ريان', 'عبدالباسط هاشم',
+    'عبدالعزيز الزهراني', 'عبدالله البعيجان', 'عبدالمحسن الحارثي', 'عبدالمحسن العبيكان',
+    'عبدالهادي أحمد كناكري', 'علي حجاج السويسي', 'عماد زهير حافظ', 'محمد الطبلاوي الصغير',
+    'محمد الأيراوي', 'محمد صالح عالم شاه', 'محمد عبدالكريم', 'محمود الشيمي',
+    'مصطفى رعد العزاوي', 'معيض الحارثي', 'موسى بلال', 'ناصر العبيد',
+    'هيثم الجدعاني', 'وليد الدليمي', 'يحيى حوا', 'يوسف بن نوح أحمد',
+    'عبدالله الموسى', 'أحمد طالب بن حميد', 'ماجد العنزي', 'رامي الدعيس',
+    'عبدالكبير الحديدي', 'هاشم أبو دلال', 'محمد بدر حسين', 'محمود عبدالحكم',
+    'عبدالرحمن الدروي', 'محمد عبدالعزيز حصان', 'السيد متولي عبدالعال', 'أحمد الرزيقي',
+    'عبدالعزيز علي فرج', 'محمد سلامة', 'السيد سعيد', 'محمد أحمد بسيوني',
+    'محمد عمران', 'حمدي الزامل', 'محمد أحمد شبيب', 'هاشم هيبة',
+    'محمد عبدالوهاب الطنطاوي', 'حجاج الهنداوي', 'أنور الشحات', 'إبراهيم الشعشاعي',
+    'ممدوح عامر', 'فتحي المليجي', 'محمود صديق المنشاوي', 'صديق المنشاوي',
+    'عبدالمنعم الطوخي', 'محمد فريد السنديوني', 'سلمان العتيبي', 'ياسر الفيلكاوي',
+    'فهد الكندري', 'صالح الهبدان', 'عبدالله الكندري', 'محمد الكنتاوي',
+    'أحمد ديبان', 'يونس اسويلص', 'محمد طه الجنيد', 'وليد النائحي',
+    'محمد خليل القارئ', 'محمود خليل القارئ', 'إبراهيم الدوسري', 'صالح الصاهود',
+    'مفتاح السلطني', 'عمر الدريويز', 'سامي الدوسري', 'بدر التركي',
+    'الوليد الشمسان', 'عبدالله غيلان', 'أحمد النفيس', 'عبدالله الخلف',
+    'عبدالرحمن الماجد', 'هيثم الدخين', 'مشاري البغلي', 'عنتر مسلم'
+  ];
 
-    // چالاککردنی نیشانەی ڕەنگە هەڵبژێردراوەکە
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.theme === themeName);
-    });
-  },
+  const SERVER_MAP = {
+    1: 'https://server7.mp3quran.net/basit/',
+    2: 'https://server8.mp3quran.net/afs/',
+    3: 'https://server12.mp3quran.net/maher/',
+    4: 'https://server11.mp3quran.net/sds/',
+    5: 'https://server7.mp3quran.net/shur/',
+    6: 'https://server8.mp3quran.net/frs_a/',
+    7: 'https://server8.mp3quran.net/hani/',
+    8: 'https://server11.mp3quran.net/yasser/',
+    9: 'https://server10.mp3quran.net/ajm/',
+    10: 'https://server10.mp3quran.net/minsh/',
+    11: 'https://server13.mp3quran.net/husr/',
+    12: 'https://server8.mp3quran.net/mustafa/',
+    13: 'https://server8.mp3quran.net/ayyub/',
+    14: 'https://server11.mp3quran.net/a_jbr/',
+    15: 'https://server6.mp3quran.net/qtm/',
+    16: 'https://server12.mp3quran.net/kyat/',
+    17: 'https://server6.mp3quran.net/s_bud/',
+    18: 'https://server6.mp3quran.net/abkr/',
+    19: 'https://server6.mp3quran.net/twfeeq/',
+    24: 'https://server10.mp3quran.net/jleel/',
+    25: 'https://server6.mp3quran.net/balilah/',
+    27: 'https://server8.mp3quran.net/qasm/',
+    28: 'https://server6.mp3quran.net/bsfr/',
+    30: 'https://server6.mp3quran.net/kurdi/',
+    34: 'https://server8.mp3quran.net/lhdan/',
+    36: 'https://server13.mp3quran.net/braak/',
+    37: 'https://server6.mp3quran.net/aloosi/',
+    39: 'https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/',
+    42: 'https://server8.mp3quran.net/jbrl/',
+    43: 'https://server8.mp3quran.net/bna/',
+    54: 'https://server16.mp3quran.net/soufi/Rewayat-Hafs-A-n-Assem/',
+    57: 'https://server16.mp3quran.net/nufais/Rewayat-Hafs-A-n-Assem/',
+    61: 'https://server14.mp3quran.net/refat/',
+    68: 'https://server12.mp3quran.net/tblawi/',
+    72: 'https://server16.mp3quran.net/kamel/Rewayat-Hafs-A-n-Assem/',
+    74: 'https://server12.mp3quran.net/salah_hashim_m/',
+    77: 'https://server11.mp3quran.net/a_ahmed/',
+    78: 'https://server13.mp3quran.net/jhn/',
+    81: 'https://server7.mp3quran.net/s_gmd/',
+    82: 'https://server6.mp3quran.net/akdr/',
+    93: 'https://server9.mp3quran.net/omar_warsh/',
+    96: 'https://server11.mp3quran.net/mhsny/',
+    104: 'https://server6.mp3quran.net/jbreen/',
+    176: 'https://server11.mp3quran.net/kndri/'
+  };
 
-  bindThemeButtons() {
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const selected = btn.dataset.theme;
-        this.applyTheme(selected);
-      });
-    });
-  },
+  const RECITER_CATEGORIES = [
+    { id: 'all',      label: 'هەموو (٢٠٠)' },
+    { id: 'Featured', label: 'هەڵبژاردە (٢٠)' },
+    { id: 'Kurd',     label: 'کورد' },
+    { id: 'Gulf',     label: 'کەنداو' },
+    { id: 'Maghrib',  label: 'مەغریب' },
+    { id: 'Sudan',    label: 'سودان' },
+    { id: 'Classic',  label: 'قورئانخوێنەکان' }
+  ];
 
-  // ----------------------------------------------------------
-  // بەشی ٢: گۆڕینی تابەکان (قورئان، قورئانخوێنان، زیکرەکان)
-  // ----------------------------------------------------------
-  bindNavigation() {
-    document.querySelectorAll("[data-tab-target]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tabTarget;
-        this.switchTab(target);
-      });
-    });
-  },
-
-  switchTab(tabId) {
-    this.state.currentTab = tabId;
-    document.querySelectorAll(".tab-section").forEach(sec => {
-      sec.classList.toggle("hidden", sec.id !== tabId);
-    });
-    document.querySelectorAll("[data-tab-target]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tabTarget === tabId);
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  },
-
-  // ----------------------------------------------------------
-  // بەشی ٣: گەورە و بچووککردنەوەی فۆنتی قورئان (موشحەف)
-  // ----------------------------------------------------------
-  bindFontControls() {
-    const zoomIn = document.getElementById("font-increase");
-    const zoomOut = document.getElementById("font-decrease");
-    const quranText = document.getElementById("quran-text-area");
-
-    if (zoomIn && quranText) {
-      zoomIn.addEventListener("click", () => {
-        if (this.state.fontSize < 46) {
-          this.state.fontSize += 2;
-          quranText.style.fontSize = `${this.state.fontSize}px`;
-        }
-      });
+  function detectCategory(name, idx) {
+    if (name.includes('كردي') || name.includes('شيرزاد')) return { cat: 'Kurd', badge: 'کورد' };
+    if (idx < 20) return { cat: 'Featured', badge: 'هەڵبژاردە' };
+    if (name.includes('العفاسي') || name.includes('الكندري') || name.includes('الهاشم') || name.includes('النفيس') || name.includes('البغلي')) {
+      return { cat: 'Gulf', badge: 'کەنداو' };
     }
-
-    if (zoomOut && quranText) {
-      zoomOut.addEventListener("click", () => {
-        if (this.state.fontSize > 18) {
-          this.state.fontSize -= 2;
-          quranText.style.fontSize = `${this.state.fontSize}px`;
-        }
-      });
+    if (name.includes('القزابري') || name.includes('إفراد') || name.includes('الحديدي')) {
+      return { cat: 'Maghrib', badge: 'مەغریب' };
     }
-  },
-
-  // ----------------------------------------------------------
-  // بەشی ٤: گەڕانی خێرا بۆ ٨٠ قورئانخوێنەکە و لێدانی دەنگ
-  // ----------------------------------------------------------
-  filterReciters(query) {
-    const term = query.trim().toLowerCase();
-    document.querySelectorAll(".reciter-card").forEach(card => {
-      const name = (card.dataset.name || "").toLowerCase();
-      const country = (card.dataset.country || "").toLowerCase();
-      const isMatch = name.includes(term) || country.includes(term);
-      card.style.display = isMatch ? "flex" : "none";
-    });
-  },
-
-  playAudio(url, title, reciterName) {
-    const playerTitle = document.getElementById("player-title");
-    const playerReciter = document.getElementById("player-reciter");
-    const playBtn = document.getElementById("player-toggle-btn");
-
-    this.state.audioPlayer.src = url;
-    this.state.audioPlayer.play()
-      .then(() => {
-        this.state.isPlaying = true;
-        if (playerTitle) playerTitle.textContent = title;
-        if (playerReciter) playerReciter.textContent = reciterName;
-        if (playBtn) playBtn.innerHTML = "⏸ ڕاگرتن";
-      })
-      .catch(err => console.error("هەڵە لە لێدانی دەنگ:", err));
-  },
-
-  togglePlayPause() {
-    const playBtn = document.getElementById("player-toggle-btn");
-    if (this.state.audioPlayer.paused) {
-      this.state.audioPlayer.play();
-      this.state.isPlaying = true;
-      if (playBtn) playBtn.innerHTML = "⏸ ڕاگرتن";
-    } else {
-      this.state.audioPlayer.pause();
-      this.state.isPlaying = false;
-      if (playBtn) playBtn.innerHTML = "▶ لێدان";
-    }
-  },
-
-  bindAudioEvents() {
-    this.state.audioPlayer.addEventListener("ended", () => {
-      this.state.isPlaying = false;
-      const playBtn = document.getElementById("player-toggle-btn");
-      if (playBtn) playBtn.innerHTML = "▶ لێدان";
-    });
-  },
-
-  // ----------------------------------------------------------
-  // بەشی ٥: ژمێریاری زیرەکی زیکرەکان (چەند جار ماوە بیخوێنیت)
-  // ----------------------------------------------------------
-  handleZikrTap(zikrId, targetCount) {
-    const saved = this.getZikrData();
-    const current = saved[zikrId] || 0;
-
-    if (current < targetCount) {
-      const updated = current + 1;
-      saved[zikrId] = updated;
-      localStorage.setItem(this.config.storageKeys.zikrProgress, JSON.stringify(saved));
-
-      // لەرینەوەی مۆبایل لە کاتی دەست لێدان (Vibration)
-      if (navigator.vibrate) navigator.vibrate(25);
-
-      this.updateZikrCardUI(zikrId, updated, targetCount);
-    }
-  },
-
-  resetZikr(zikrId, targetCount) {
-    const saved = this.getZikrData();
-    saved[zikrId] = 0;
-    localStorage.setItem(this.config.storageKeys.zikrProgress, JSON.stringify(saved));
-    this.updateZikrCardUI(zikrId, 0, targetCount);
-  },
-
-  getZikrData() {
-    try {
-      return JSON.parse(localStorage.getItem(this.config.storageKeys.zikrProgress)) || {};
-    } catch {
-      return {};
-    }
-  },
-
-  loadZikrProgress() {
-    const saved = this.getZikrData();
-    document.querySelectorAll(".zikr-card").forEach(card => {
-      const id = card.dataset.zikrId;
-      const target = parseInt(card.dataset.target, 10) || 1;
-      const current = saved[id] || 0;
-      this.updateZikrCardUI(id, current, target);
-    });
-  },
-
-  updateZikrCardUI(zikrId, current, target) {
-    const card = document.querySelector(`.zikr-card[data-zikr-id="${zikrId}"]`);
-    if (!card) return;
-
-    const remaining = Math.max(0, target - current);
-    const statusEl = card.querySelector(".zikr-status");
-    const counterEl = card.querySelector(".zikr-counter");
-    const progressEl = card.querySelector(".zikr-progress-bar");
-
-    if (counterEl) counterEl.textContent = `${current} / ${target}`;
-
-    if (progressEl) {
-      const percent = Math.min(100, (current / target) * 100);
-      progressEl.style.width = `${percent}%`;
-    }
-
-    if (statusEl) {
-      if (remaining === 0) {
-        statusEl.textContent = "✅ تەواو بوو، قبوڵ بێت ان شاء الله";
-        card.classList.add("completed");
-      } else {
-        statusEl.textContent = `ئەوەندە جار ماوە بیخوێنیت: ${remaining}`;
-        card.classList.remove("completed");
-      }
-    }
+    if (name.includes('صوفي')) return { cat: 'Sudan', badge: 'سودان' };
+    return { cat: 'Classic', badge: 'قورئانخوێن' };
   }
-};
 
-// کارپێکردنی ئەپەکە کاتێک پەڕەکە بە تەواوی کرایەوە
-document.addEventListener("DOMContentLoaded", () => {
-  NuriQuranApp.init();
-});
+  const RECITERS = RAW_RECITER_NAMES.map((name, idx) => {
+    const id = idx + 1;
+    const meta = detectCategory(name, idx);
